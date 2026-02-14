@@ -184,7 +184,7 @@ Page({
   sayHello() {
     // 跳转到聊天页面，并发送打招呼消息
     wx.navigateTo({
-      url: `/pages/chat-room/chat-room?contactId=${this.data.publisher.openId}&contactName=${this.data.publisher.nickname}&contactAvatar=${this.data.publisher.avatarUrl}&sendGreeting=true`
+      url: `/pages/chat-room/chat-room?contactId=${this.data.publisher.openId}&contactName=${this.data.publisher.nickname}&contactAvatar=${encodeURIComponent(this.data.publisher.avatarUrl || 'https://img.icons8.com/color/100/000000/user.png')}&sendGreeting=true`
     });
   },
 

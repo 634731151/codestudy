@@ -1,19 +1,6 @@
 <view class="container">
-  <!-- 头部 -->
-  <view class="header">
-    <view class="header-left" bindtap="goBack">
-      <text class="back-icon">←</text>
-    </view>
-    <view class="header-center">
-      <text class="header-title">{{contactName}}</text>
-    </view>
-    <view class="header-right">
-      <text class="more-icon">⋮</text>
-    </view>
-  </view>
-
   <!-- 消息列表 -->
-  <scroll-view class="message-list" scroll-y scroll-into-view="{{lastMessageId}}" bindscrolltolower="loadMoreMessages">
+  <scroll-view id="messageList" class="message-list" scroll-y scroll-into-view="{{lastMessageId}}" bindscrolltolower="loadMoreMessages">
     <!-- 系统消息 -->
     <view class="system-message" wx:if="{{showSystemMessage}}">
       <text class="system-text">今天</text>
@@ -27,7 +14,7 @@
       </view>
 
       <!-- 对方消息 -->
-      <view class="message-item other-message" wx:if="{{item.senderId !== myOpenId}}">
+      <view class="message-item other-message" wx:if="{{item.senderId !== myOpenId}}" id="{{item.id}}">
         <image class="message-avatar" src="{{contactAvatar}}" mode="aspectFill" binderror="onAvatarError" data-type="contact"></image>
         <view class="message-bubble other-bubble">
           <text class="message-content">{{item.content}}</text>
@@ -35,7 +22,7 @@
       </view>
 
       <!-- 我的消息 -->
-        <view class="message-item my-message" wx:else>
+        <view class="message-item my-message" wx:else id="{{item.id}}">
           <view class="message-status-container">
             <text class="message-status" wx:if="{{item.status === 'read'}}">已读</text>
             <text class="message-status" wx:elif="{{item.status === 'sent'}}">已发送</text>
