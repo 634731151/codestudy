@@ -1,0 +1,496 @@
+<view class="container">
+
+  <scroll-view class="content" scroll-y>
+    <!-- 发布档案和修改档案模式：显示基本信息、详细信息、择偶信息 -->
+    <!-- 非照片模式下显示 -->
+    <block wx:if="{{pageMode !== 'photo'}}">
+      <!-- 基本信息 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">基本信息</text>
+          <text class="section-tag">必</text>
+        </view>
+
+        <!-- 关系字段已在关系选择页面填写，此处不再显示 -->
+
+        <!-- 性别 - 编辑模式下隐藏 -->
+        <view class="form-item" wx:if="{{!isEdit}}">
+          <picker bindchange="bindGenderChange" value="{{formData.gender}}" range="{{genderOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">性别</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{genderOptions[formData.gender] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+          <text class="form-tips">档案发布后不可修改</text>
+        </view>
+
+        <!-- 出生日期 - 编辑模式下隐藏 -->
+        <view class="form-item" wx:if="{{!isEdit}}">
+          <picker mode="date" bindchange="bindBirthdayChange" value="{{formData.birthday || '2000-01-01'}}" start="1949-01-01" end="2049-12-31">
+            <view class="form-item-content">
+              <text class="form-label">出生日期</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{formData.birthday || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+          <text class="form-tips">档案发布后不可修改</text>
+        </view>
+
+        <!-- 婚史 - 编辑模式下隐藏 -->
+        <view class="form-item" wx:if="{{!isEdit}}">
+          <picker bindchange="bindMaritalStatusChange" value="{{formData.maritalStatus}}" range="{{maritalStatusOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">婚史</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{maritalStatusOptions[formData.maritalStatus] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+          <text class="form-tips">档案发布后不可修改</text>
+        </view>
+
+        <!-- 身高 - 编辑模式下隐藏 -->
+        <view class="form-item" wx:if="{{!isEdit}}">
+          <picker bindchange="bindHeightChange" value="{{formData.height}}" range="{{heightOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">身高</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{heightOptions[formData.height] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+          <text class="form-tips">档案发布后不可修改</text>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindWeightChange" value="{{formData.weight}}" range="{{weightOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">体重</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{weightOptions[formData.weight] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindEducationChange" value="{{formData.education}}" range="{{educationOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">学历</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{educationOptions[formData.education] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindIndustryChange" value="{{formData.industry}}" range="{{industryOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">从事行业</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{industryOptions[formData.industry] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindJobChange" value="{{formData.job}}" range="{{jobOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">工作内容及职务</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{jobOptions[formData.job] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindSalaryChange" value="{{formData.salary}}" range="{{salaryOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">月薪</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text class="form-value">{{salaryOptions[formData.salary] || '请选择'}}</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker mode="region" bindchange="bindLocationChange" value="{{formData.location}}">
+            <view class="form-item-content">
+              <text class="form-label">常驻地</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text wx:if="{{formData.location && formData.location.length > 0}}" class="form-value">{{formData.location[0]}}-{{formData.location[1]}}-{{formData.location[2]}}</text>
+                  <text wx:else class="form-value">请选择</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker mode="region" bindchange="bindHometownChange" value="{{formData.hometown}}">
+            <view class="form-item-content">
+              <text class="form-label">户籍地</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text wx:if="{{formData.hometown && formData.hometown.length > 0}}" class="form-value">{{formData.hometown[0]}}-{{formData.hometown[1]}}-{{formData.hometown[2]}}</text>
+                  <text wx:else class="form-value">请选择</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <!-- 祖籍地 - 编辑模式下隐藏 -->
+        <view class="form-item" wx:if="{{!isEdit}}">
+          <picker mode="region" bindchange="bindAncestralHomeChange" value="{{formData.ancestralHome}}">
+            <view class="form-item-content">
+              <text class="form-label">祖籍地</text>
+              <view class="form-picker-container">
+                <view class="form-picker">
+                  <text wx:if="{{formData.ancestralHome && formData.ancestralHome.length > 0}}" class="form-value">{{formData.ancestralHome[0]}}-{{formData.ancestralHome[1]}}-{{formData.ancestralHome[2]}}</text>
+                  <text wx:else class="form-value">请选择</text>
+                  <text class="form-arrow">▾</text>
+                </view>
+              </view>
+            </view>
+          </picker>
+          <text class="form-tips">档案发布后不可修改</text>
+        </view>
+
+        <view class="form-item">
+          <view class="form-item-content">
+            <text class="form-label">个性介绍</text>
+            <view class="form-picker-container">
+              <textarea class="form-textarea" bindinput="bindIntroductionInput" value="{{formData.introduction}}" placeholder="请填写" placeholder-class="form-placeholder" />
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 详细信息 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">详细信息</text>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindChildrenChange" value="{{formData.children}}" range="{{childrenOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">子女情况</text>
+              <view class="form-picker">
+                <text class="form-value">{{childrenOptions[formData.children] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindCompanyTypeChange" value="{{formData.companyType}}" range="{{companyTypeOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">单位类型</text>
+              <view class="form-picker">
+                <text class="form-value">{{companyTypeOptions[formData.companyType] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindHouseChange" value="{{formData.house}}" range="{{houseOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">购房情况</text>
+              <view class="form-picker">
+                <text class="form-value">{{houseOptions[formData.house] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindCarChange" value="{{formData.car}}" range="{{carOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">购车情况</text>
+              <view class="form-picker">
+                <text class="form-value">{{carOptions[formData.car] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindNationChange" value="{{formData.nation}}" range="{{nationOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">民族</text>
+              <view class="form-picker">
+                <text class="form-value">{{nationOptions[formData.nation] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindZodiacChange" value="{{formData.zodiac}}" range="{{zodiacOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">属相</text>
+              <view class="form-picker">
+                <text class="form-value">{{zodiacOptions[formData.zodiac] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindConstellationChange" value="{{formData.constellation}}" range="{{constellationOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">星座</text>
+              <view class="form-picker">
+                <text class="form-value">{{constellationOptions[formData.constellation] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindFigureChange" value="{{formData.figure}}" range="{{figureOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">体型</text>
+              <view class="form-picker">
+                <text class="form-value">{{figureOptions[formData.figure] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindParentsChange" value="{{formData.parents}}" range="{{parentsOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">父母状况</text>
+              <view class="form-picker">
+                <text class="form-value">{{parentsOptions[formData.parents] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindMarriageTimeChange" value="{{formData.marriageTime}}" range="{{marriageTimeOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">何时结婚</text>
+              <view class="form-picker">
+                <text class="form-value">{{marriageTimeOptions[formData.marriageTime] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindWantChildrenChange" value="{{formData.wantChildren}}" range="{{wantChildrenOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">要孩子吗</text>
+              <view class="form-picker">
+                <text class="form-value">{{wantChildrenOptions[formData.wantChildren] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindSmokeChange" value="{{formData.smoke}}" range="{{yesNoOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">是否吸烟</text>
+              <view class="form-picker">
+                <text class="form-value">{{yesNoOptions[formData.smoke] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindDrinkChange" value="{{formData.drink}}" range="{{yesNoOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">是否喝酒</text>
+              <view class="form-picker">
+                <text class="form-value">{{yesNoOptions[formData.drink] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindSchoolChange" value="{{formData.school}}" range="{{schoolOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">毕业院校</text>
+              <view class="form-picker">
+                <text class="form-value">{{schoolOptions[formData.school] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <picker bindchange="bindMajorChange" value="{{formData.major}}" range="{{majorOptions}}">
+            <view class="form-item-content">
+              <text class="form-label">所学专业</text>
+              <view class="form-picker">
+                <text class="form-value">{{majorOptions[formData.major] || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <!-- 择偶标准 -->
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">择偶标准</text>
+        </view>
+
+        <view class="form-item">
+          <picker mode="multiSelector" bindchange="bindAgeRangeChange" bindcolumnchange="bindAgeRangeColumnChange" value="{{ageRangeIndex}}" range="{{ageRangeArray}}">
+            <view class="form-item-content">
+              <text class="form-label">年龄范围</text>
+              <view class="form-picker">
+                <text class="form-value">{{selectedAgeRange || '请选择'}}</text>
+                <text class="form-arrow">▾</text>
+              </view>
+            </view>
+          </picker>
+        </view>
+
+        <view class="form-item">
+          <view class="form-item-content">
+            <text class="form-label">详细内容</text>
+            <view class="form-picker-container">
+              <textarea
+                class="form-textarea"
+                bindinput="bindMateContentInput"
+                value="{{formData.mateContent}}"
+                placeholder="请输入，500字以内"
+                placeholder-class="form-placeholder"
+                maxlength="500"
+              />
+            </view>
+          </view>
+        </view>
+
+        <view class="tip-section">
+          <text class="tip-icon">⚠️</text>
+          <text class="tip-text">温馨提示：正确合理的择偶定位，是征婚成功的最大保障，尽量放宽择偶标准，婚姻最后都是拼的人品。</text>
+        </view>
+      </view>
+    </block>
+
+    <!-- 发布档案和上传照片模式：显示档案照片 -->
+    <!-- 非编辑模式下显示 -->
+    <block wx:if="{{!isEdit}}">
+      <view class="section">
+        <view class="section-header">
+          <text class="section-title">档案照片</text>
+        </view>
+
+        <view class="photo-upload">
+          <!-- 档案封面照片 -->
+          <view class="cover-photo">
+            <text class="cover-title">档案封面照片</text>
+            <view class="cover-image" bindtap="chooseCoverImage">
+              <image wx:if="{{coverImage}}" src="{{coverImage}}" mode="aspectFill"></image>
+              <view wx:else class="cover-placeholder">
+                <text class="placeholder-text">+</text>
+                <text class="placeholder-desc">上传封面照片</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 其他照片 -->
+          <view class="other-photos">
+            <text class="photos-title">上传照片</text>
+            <text class="photos-desc">请上传征婚者本人的照片</text>
+
+            <view class="photo-grid">
+              <block wx:for="{{photos}}" wx:key="index">
+                <view class="photo-item">
+                  <image src="{{item}}" mode="aspectFill"></image>
+                  <view class="photo-delete" bindtap="deletePhoto" data-index="{{index}}">
+                    <text>×</text>
+                  </view>
+                </view>
+              </block>
+              <view wx:if="{{photos.length < 9}}" class="photo-add" bindtap="chooseImage">
+                <text class="add-icon">+</text>
+                <text class="add-text">选择照片</text>
+              </view>
+            </view>
+          </view>
+
+          <!-- 温馨提示 -->
+          <view class="photo-tip">
+            <text class="tip-title">温馨提示</text>
+            <view class="tip-list">
+              <text class="tip-item">1、请勿上传不相关照片，否则将影响账号使用；</text>
+              <text class="tip-item">2、上传征婚者照片有助于提高成功率；</text>
+              <text class="tip-item">3、最多可以上传9张照片。</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <view class="footer">
+    <view class="footer-center" bindtap="submitProfile">
+      <button class="next-btn">保存</button>
+    </view>
+  </view>
+</view>

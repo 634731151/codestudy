@@ -1,0 +1,48 @@
+<view class="container">
+  <!-- 头部搜索栏 -->
+  <view class="header">
+    <view class="search-bar" bindtap="onSearch">
+      <icon type="search" size="24" color="#999" />
+      <text class="search-placeholder">搜索聊天</text>
+    </view>
+  </view>
+  
+  <!-- 消息列表 -->
+  <view class="message-list">
+    <!-- 加载中 -->
+    <view class="loading-view" wx:if="{{isLoading}}">
+      <text>加载中...</text>
+    </view>
+    
+    <!-- 空消息提示 -->
+    <view class="empty-view" wx:elif="{{!isLoading && messageList.length === 0}}">
+      <image class="empty-icon" src="/images/empty-message.png" mode="aspectFit" />
+      <text class="empty-text">暂无消息</text>
+      <text class="empty-subtext">当你和他人聊天时，消息会显示在这里</text>
+    </view>
+    
+    <!-- 消息项列表 -->
+    <block wx:else>
+      <view 
+        class="message-item" 
+        wx:for="{{messageList}}" 
+        wx:key="id"
+        bindtap="enterChat"
+        data-id="{{item.id}}"
+        data-name="{{item.name}}"
+        data-avatar="{{item.avatar}}"
+        bindlongpress="longPressMessage"
+      >
+        <image class="message-avatar" src="{{item.avatar}}" mode="aspectFill" binderror="onAvatarError" data-index="{{index}}" />
+        <view class="message-content">
+          <view class="message-header">
+            <text class="message-name">{{item.name}}</text>
+            <text class="message-time">{{item.lastTime}}</text>
+          </view>
+          <text class="message-preview">{{item.lastMessage}}</text>
+        </view>
+        <view class="message-badge" wx:if="{{item.unreadCount > 0}}">{{item.unreadCount}}</view>
+      </view>
+    </block>
+  </view>
+</view>

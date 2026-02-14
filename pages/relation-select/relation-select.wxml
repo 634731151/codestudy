@@ -1,0 +1,47 @@
+<view class="container">
+  <view class="header">
+    <view class="header-title">选择关系</view>
+  </view>
+  
+  <view class="profile-count">
+    <text class="count-text">已发布1份档案，还可以发布2份</text>
+    <text class="view-btn" bindtap="viewProfiles">立即查看 ></text>
+  </view>
+  
+  <view class="content">
+    <view class="question-section">
+      <text class="question-title">你与征婚者的关系是？</text>
+      <text class="question-desc">请选择你与征婚者的关系，以便后续为您提供更好的服务。注：档案发布后不可修改该项。</text>
+    </view>
+    
+    <view class="relation-grid">
+      <view class="relation-item {{selectedRelation == '本人' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="本人">
+        <text class="relation-text">本人</text>
+      </view>
+      <view class="relation-item {{selectedRelation == '父亲' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="父亲">
+        <text class="relation-text">父亲</text>
+      </view>
+      <view class="relation-item {{selectedRelation == '母亲' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="母亲">
+        <text class="relation-text">母亲</text>
+      </view>
+      <view class="relation-item {{selectedRelation == '子女' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="子女">
+        <text class="relation-text">子女</text>
+      </view>
+      <view class="relation-item {{selectedRelation == '亲属' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="亲属">
+        <text class="relation-text">亲属</text>
+      </view>
+      <view class="relation-item {{selectedRelation == '亲戚' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="亲戚">
+        <text class="relation-text">亲戚</text>
+      </view>
+      <view class="relation-item {{selectedRelation == '朋友' ? 'selected' : ''}}" bindtap="selectRelation" data-relation="朋友">
+        <text class="relation-text">朋友</text>
+      </view>
+    </view>
+    
+    <view class="footer-btn">
+      <button class="next-btn" bindtap="goToProfileEdit" disabled="{{!selectedRelation}}">
+        下一步
+      </button>
+    </view>
+  </view>
+</view>

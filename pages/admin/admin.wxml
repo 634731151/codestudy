@@ -1,0 +1,30 @@
+<view class="container">
+  <view class="title">数据管理</view>
+  
+  <view class="section">
+    <view class="section-title">数据库管理</view>
+    <view class="button-group">
+      <button class="action-button" bindtap="clearDatabase">清空数据库</button>
+      <button class="action-button" bindtap="initDatabase">初始化数据库</button>
+    </view>
+  </view>
+  
+  <view class="section">
+    <view class="section-title">云存储管理</view>
+    <view class="button-group">
+      <button class="action-button" bindtap="clearStorage">清空云存储</button>
+    </view>
+  </view>
+  
+  <view class="section">
+    <view class="section-title">一键重置</view>
+    <view class="button-group">
+      <button class="danger-button" bindtap="resetAllData">重置所有数据</button>
+    </view>
+  </view>
+  
+  <view class="result-section" wx:if="{{result}}">
+    <view class="result-title">操作结果:</view>
+    <view class="result-content">{{result}}</view>
+  </view>
+</view>

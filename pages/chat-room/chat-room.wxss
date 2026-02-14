@@ -1,0 +1,281 @@
+/* 聊天页面样式 */
+.container {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 头部 */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 30rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #f0f0f0;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.header-left {
+  width: 60rpx;
+}
+
+.back-icon {
+  font-size: 36rpx;
+  color: #333;
+}
+
+.header-center {
+  flex: 1;
+  text-align: center;
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #333;
+}
+
+.header-right {
+  width: 60rpx;
+  text-align: right;
+}
+
+.more-icon {
+  font-size: 32rpx;
+  color: #333;
+}
+
+/* 消息列表 */
+.message-list {
+  flex: 1;
+  padding: 100rpx 24rpx 20rpx 24rpx;
+  box-sizing: border-box;
+}
+
+/* 系统消息 */
+.system-message {
+  text-align: center;
+  margin: 20rpx 0;
+}
+
+.system-text {
+  background-color: rgba(0, 0, 0, 0.1);
+  color: #666;
+  font-size: 22rpx;
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+}
+
+/* 时间分组 */
+.time-group {
+  text-align: center;
+  margin: 24rpx 0;
+}
+
+.time-text {
+  background-color: rgba(0, 0, 0, 0.08);
+  color: #999;
+  font-size: 20rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+/* 消息项 */
+.message-item {
+  display: flex;
+  margin-bottom: 20rpx;
+  align-items: flex-end;
+  position: relative;
+}
+
+.other-message {
+  flex-direction: row;
+}
+
+.my-message {
+  flex-direction: row;
+  justify-content: flex-end;
+}
+
+/* 头像 */
+.message-avatar {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 12rpx;
+  margin: 0 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: #f0f0f0;
+  border: 1rpx solid #e0e0e0;
+}
+
+/* 消息气泡 */
+.message-bubble {
+  max-width: 65%;
+  padding: 18rpx 24rpx;
+  border-radius: 18rpx;
+  position: relative;
+  box-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.05);
+}
+
+.other-bubble {
+  background-color: #fff;
+  border-bottom-left-radius: 8rpx;
+}
+
+.my-bubble {
+  background-color: #91d5ff;
+  border-bottom-right-radius: 8rpx;
+}
+
+/* 消息内容 */
+.message-content {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.4;
+  word-break: break-word;
+  min-height: 40rpx;
+}
+
+.other-bubble .message-content {
+  color: #333;
+}
+
+.my-bubble .message-content {
+  color: #333;
+}
+
+/* 消息状态 */
+.message-status-container {
+  margin-right: 8rpx;
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 4rpx;
+}
+
+.message-status {
+  font-size: 20rpx;
+  color: #999;
+  margin-left: 8rpx;
+  vertical-align: middle;
+}
+
+.message-status.error {
+  color: #ff4d4f;
+}
+
+/* 我的消息样式调整 */
+.my-message .message-status-container {
+  order: 1;
+  margin-right: 8rpx;
+  margin-left: 0;
+}
+
+.my-message .message-status {
+  margin-left: 0;
+  margin-right: 0;
+}
+
+.my-message .message-bubble {
+  order: 2;
+}
+
+.my-message .message-avatar {
+  order: 3;
+}
+
+/* 消息气泡尖角 */
+.message-bubble::before {
+  content: '';
+  position: absolute;
+  bottom: 12rpx;
+  width: 0;
+  height: 0;
+  border: 12rpx solid transparent;
+}
+
+.other-bubble::before {
+  left: -12rpx;
+  border-right-color: #fff;
+  border-left: none;
+}
+
+.my-bubble::before {
+  right: -12rpx;
+  border-left-color: #91d5ff;
+  border-right: none;
+}
+
+/* 加载更多 */
+.loading-more {
+  text-align: center;
+  padding: 20rpx 0;
+}
+
+.loading-more text {
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 输入区域 */
+.input-area {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 30rpx;
+  background-color: #fff;
+  border-top: 1rpx solid #f0f0f0;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+}
+
+.input-box {
+  flex: 1;
+  height: 60rpx;
+  background-color: #f5f5f5;
+  border-radius: 30rpx;
+  padding: 0 24rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.input-buttons {
+  display: flex;
+  align-items: center;
+  margin-left: 20rpx;
+}
+
+.input-btn {
+  width: 60rpx;
+  height: 60rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 16rpx;
+}
+
+.input-btn-icon {
+  font-size: 32rpx;
+}
+
+.send-btn {
+  background-color: #1890ff;
+  border-radius: 50%;
+}
+
+.input-btn-text {
+  font-size: 28rpx;
+  color: #fff;
+  font-weight: 500;
+}

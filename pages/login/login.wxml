@@ -1,0 +1,100 @@
+<!--pages/login/login.wxml-->
+<view class="container">
+  <!-- 顶部装饰区域 -->
+  <view class="header-bg">
+    <view class="header-circle circle-1"></view>
+    <view class="header-circle circle-2"></view>
+    <view class="header-circle circle-3"></view>
+  </view>
+  
+  <view class="logo-container">
+    <view class="logo-wrapper">
+      <image class="logo" src="/images/logo.png" mode="aspectFit"></image>
+    </view>
+    <text class="app-name">相亲小程序</text>
+    <text class="app-slogan">遇见你的那个TA</text>
+  </view>
+  
+  <view class="login-container">
+    <block wx:if="{{!isLoggedIn}}">
+      <!-- 头像选择 -->
+      <view class="avatar-section">
+        <view class="section-title">选择头像</view>
+        <button 
+          class="avatar-wrapper" 
+          open-type="chooseAvatar" 
+          bind:chooseavatar="onChooseAvatar"
+        >
+          <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          <view class="avatar-overlay" wx:if="{{!userInfo.avatarUrl}}">
+            <text class="avatar-icon">+</text>
+          </view>
+        </button>
+        <text class="avatar-hint">点击上传真实头像，提高成功率</text>
+      </view>
+      
+      <!-- 称呼输入 -->
+      <view class="nickname-section">
+        <view class="section-title">你的称呼</view>
+        <view class="input-wrapper">
+          <text class="input-icon">👤</text>
+          <input 
+            type="nickname" 
+            class="nickname-input" 
+            placeholder="如：张先生、李女士"
+            value="{{userInfo.nickName}}"
+            bind:input="onNicknameInput"
+          />
+        </view>
+        <text class="input-hint">建议使用姓氏+性别称呼，保护隐私</text>
+      </view>
+      
+      <button 
+        class="login-btn" 
+        bindtap="handleLogin"
+        type="primary"
+        disabled="{{!userInfo.avatarUrl || !userInfo.nickName}}"
+      >
+        <text class="btn-text">进入小程序</text>
+      </button>
+      
+      <view class="agreement-section">
+        <text class="agreement-text">登录即表示同意</text>
+        <text class="agreement-link">《用户协议》</text>
+        <text class="agreement-text">和</text>
+        <text class="agreement-link">《隐私政策》</text>
+      </view>
+    </block>
+    
+    <block wx:else>
+      <view class="welcome-card">
+        <view class="card-bg"></view>
+        <image class="avatar-large" src="{{userInfo.avatarUrl}}" mode="aspectFill"></image>
+        <text class="nickname-large">{{userInfo.nickName}}</text>
+        <text class="welcome-text">欢迎回来！</text>
+      </view>
+      
+      <view class="action-buttons">
+        <button 
+          class="enter-btn" 
+          bindtap="goToHome"
+          type="primary"
+        >
+          进入首页
+        </button>
+        <button 
+          class="logout-btn" 
+          bindtap="handleLogout"
+          type="default"
+        >
+          退出登录
+        </button>
+      </view>
+    </block>
+  </view>
+  
+  <!-- 底部装饰 -->
+  <view class="footer-decoration">
+    <text class="footer-text">· 真实 · 真诚 · 真心 ·</text>
+  </view>
+</view>

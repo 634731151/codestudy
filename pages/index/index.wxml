@@ -1,0 +1,70 @@
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <view class="location-picker" bindtap="selectCity">
+      <text class="location-icon">📍</text>
+      <text class="location-text">{{currentCity}}</text>
+      <text class="location-arrow">▼</text>
+    </view>
+    <view class="filter-btn" bindtap="showFilter">
+      <text class="filter-icon">☰</text>
+      <text class="filter-text">筛选</text>
+      <text class="filter-arrow">▼</text>
+    </view>
+  </view>
+
+  <!-- 档案列表 -->
+  <scroll-view class="profile-list" scroll-y bindscrolltolower="loadMore">
+    <block wx:for="{{profileList}}" wx:key="_id">
+      <view class="profile-card-wrapper">
+        <view class="profile-card" bindtap="goProfileDetail" data-id="{{item._id}}">
+          <!-- 左侧头像 -->
+          <view class="avatar-section">
+            <image class="avatar" src="{{item.coverImage || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          </view>
+
+          <!-- 右侧信息 -->
+          <view class="info-section">
+            <!-- 基本信息标签 -->
+            <view class="basic-tags">
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{item.computedAge || '--'}}岁</view>
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{heightOptions[item.height] || '--'}}</view>
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{educationOptions[item.education] || '--'}}</view>
+            </view>
+
+            <!-- 婚姻状况和个性签名 -->
+            <view class="detail-row">
+              <text class="marital-status">{{maritalStatusOptions[item.maritalStatus] || '--'}}</text>
+              <text class="divider" wx:if="{{item.introduction}}">|</text>
+              <text class="introduction">{{item.introduction || '随缘，惜缘。'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 底部发布信息 -->
+        <view class="card-footer">
+          <text class="publisher-text">该档案由 {{item.publisherName || '未知'}}({{relationOptions[item.relation] || '本人'}}) 发布</text>
+          <view class="badge-list">
+            <view class="badge vip-badge" wx:if="{{item.isVip}}">VIP</view>
+            <view class="badge realname-badge" wx:if="{{item.isRealName}}">实名</view>
+            <!-- 预留更多标签位置 -->
+            <view class="badge placeholder-badge" wx:if="{{false}}">更多标签</view>
+          </view>
+        </view>
+      </view>
+    </block>
+
+    <!-- 加载更多 -->
+    <view class="loading-more" wx:if="{{isLoading}}">
+      <text>加载中...</text>
+    </view>
+    <view class="no-more" wx:if="{{!hasMore && profileList.length > 0}}">
+      <text>没有更多了</text>
+    </view>
+  </scroll-view>
+
+  <!-- 发布按钮 -->
+  <view class="publish-float-btn" bindtap="goPublish">
+    <text class="publish-icon">✈</text>
+  </view>
+</view>

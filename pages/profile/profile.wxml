@@ -1,0 +1,203 @@
+<view class="container">
+  <!-- 头部用户信息 -->
+  <view class="header">
+    <view class="user-info">
+      <image class="avatar" src="{{userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="user-details">
+        <text class="greeting">晚上好！{{userInfo.nickName || '用户'}}</text>
+        <view class="personal-center" bindtap="goPersonalCenter">
+          <text class="personal-text">个人中心</text>
+          <text class="arrow">›</text>
+        </view>
+      </view>
+      <view class="header-actions">
+        <text class="dot-icon">•••</text>
+        <text class="setting-icon">⚙</text>
+      </view>
+    </view>
+  </view>
+  
+  <!-- 档案管理 -->
+  <view class="profile-section">
+    <view class="profile-tabs">
+      <view class="tab {{activeProfile == 0 ? 'active' : ''}} {{profiles[0].status != 'empty' ? 'has-profile' : ''}}" data-index="0" bindtap="switchProfile">
+        <text class="tab-text">档案一</text>
+        <text class="tab-status" wx:if="{{profiles[0].shortId}}">{{profiles[0].shortId}}</text>
+        <text class="tab-status" wx:else>无档案</text>
+      </view>
+      <view class="tab {{activeProfile == 1 ? 'active' : ''}} {{profiles[1].status != 'empty' ? 'has-profile' : ''}}" data-index="1" bindtap="switchProfile">
+        <text class="tab-text">档案二</text>
+        <text class="tab-status" wx:if="{{profiles[1].shortId}}">{{profiles[1].shortId}}</text>
+        <text class="tab-status" wx:else>无档案</text>
+      </view>
+      <view class="tab {{activeProfile == 2 ? 'active' : ''}} {{profiles[2].status != 'empty' ? 'has-profile' : ''}}" data-index="2" bindtap="switchProfile">
+        <text class="tab-text">档案三</text>
+        <text class="tab-status" wx:if="{{profiles[2].shortId}}">{{profiles[2].shortId}}</text>
+        <text class="tab-status" wx:else>无档案</text>
+      </view>
+    </view>
+
+    <view class="profile-content">
+      <!-- 有档案时的显示内容 -->
+      <block wx:if="{{profiles[activeProfile].status != 'empty'}}">
+        <view class="profile-info">
+
+          <view class="user-basic">
+            <image class="avatar-large" src="{{profiles[activeProfile].data.coverImage || userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+            <view class="basic-info">
+              <view class="info-tags">
+                <view class="info-tag {{profiles[activeProfile].data.gender == 0 ? 'boy' : 'girl'}}" data-gender="{{profiles[activeProfile].data.gender}}">
+                  <text class="tag-text">{{profiles[activeProfile].computedAge || '--'}}岁</text>
+                </view>
+                <view class="info-tag {{profiles[activeProfile].data.gender == 0 ? 'boy' : 'girl'}}">
+                  <text class="tag-text" wx:if="{{profiles[activeProfile].data.height !== null && profiles[activeProfile].data.height >= 0}}">{{heightOptions[profiles[activeProfile].data.height]}}</text>
+                  <text class="tag-text" wx:else>--cm</text>
+                </view>
+                <view class="info-tag {{profiles[activeProfile].data.gender == 0 ? 'boy' : 'girl'}}">
+                  <text class="tag-text" wx:if="{{profiles[activeProfile].data.education !== null && profiles[activeProfile].data.education >= 0}}">{{educationOptions[profiles[activeProfile].data.education]}}</text>
+                  <text class="tag-text" wx:else>--</text>
+                </view>
+              </view>
+              <text class="marital-status" wx:if="{{profiles[activeProfile].data.maritalStatus !== null}}">{{maritalStatusOptions[profiles[activeProfile].data.maritalStatus]}}</text>
+            </view>
+          </view>
+
+          <view class="profile-stats-bar">
+            <view class="stat-item">
+              <view class="stat-icon-circle">
+                <text class="stat-icon">👁</text>
+              </view>
+              <text class="stat-text">被访问次数</text>
+              <text class="stat-value">{{profiles[activeProfile].data.viewCount || 0}}</text>
+            </view>
+            <view class="stat-divider-vertical"></view>
+            <view class="stat-item">
+              <view class="stat-icon-circle star">
+                <text class="stat-icon">⭐</text>
+              </view>
+              <text class="stat-text">被收藏次数</text>
+              <text class="stat-value">{{profiles[activeProfile].data.favoriteCount || 0}}</text>
+            </view>
+          </view>
+
+          <!-- 暂停展示遮罩层 - 只覆盖档案信息 -->
+          <view class="profile-mask" wx:if="{{profiles[activeProfile].status == 'offline'}}">
+            <text class="mask-text">该档案已暂停展示，对任何人不可见</text>
+          </view>
+
+          <view class="profile-actions">
+            <!-- 状态切换按钮：展示时显示暂停，暂停时显示开始 -->
+            <block wx:if="{{profiles[activeProfile].status == 'published'}}">
+              <button class="action-btn secondary" bindtap="pauseProfile">
+                <text class="btn-icon">⏸</text> 暂停展示
+              </button>
+            </block>
+            <block wx:if="{{profiles[activeProfile].status == 'offline'}}">
+              <button class="action-btn start-show" bindtap="startShowProfile">
+                <text class="btn-icon">▶</text> 开始展示
+              </button>
+            </block>
+            <button class="action-btn secondary" bindtap="editProfile">
+              <text class="btn-icon">✎</text> 修改档案
+            </button>
+            <button class="action-btn danger" bindtap="deleteProfile">
+              <text class="btn-icon">🗑</text> 删除档案
+            </button>
+            <button class="action-btn secondary" bindtap="uploadPhotos">
+              <text class="btn-icon">📷</text> 修改照片
+            </button>
+          </view>
+        </view>
+      </block>
+
+      <!-- 无档案时的显示内容 -->
+      <block wx:else>
+        <view class="empty-profile">
+          <view class="empty-illustration">
+            <view class="document-icon">
+              <text class="icon-text">📄</text>
+            </view>
+          </view>
+          <text class="empty-tip">您还可以帮亲朋好友发布{{3 - activeProfile}}份档案</text>
+          <button class="publish-btn" bindtap="goPublishProfile">立即发布</button>
+        </view>
+      </block>
+    </view>
+  </view>
+  
+  <!-- 会员服务 -->
+  <view class="vip-section">
+    <view class="vip-header">
+      <text class="vip-title">开通非戈会员</text>
+      <text class="vip-desc">解锁更多特权功能，提高相亲成功率</text>
+    </view>
+    <button class="vip-btn">开通会员</button>
+  </view>
+  
+  <!-- 功能列表 -->
+  <view class="feature-section">
+    <view class="feature-item" bindtap="goGreetingSetting">
+      <view class="feature-left">
+        <text class="feature-icon">💬</text>
+        <text class="feature-text">招呼语设置</text>
+      </view>
+      <text class="feature-arrow">›</text>
+    </view>
+    
+    <view class="feature-item" bindtap="goContactInfo">
+      <view class="feature-left">
+        <text class="feature-icon">📞</text>
+        <text class="feature-text">我的联系方式</text>
+      </view>
+      <text class="feature-arrow">›</text>
+    </view>
+    
+    <view class="feature-item" bindtap="goSystemNotice">
+      <view class="feature-left">
+        <text class="feature-icon">🔔</text>
+        <text class="feature-text">系统通知</text>
+      </view>
+      <text class="feature-arrow">›</text>
+    </view>
+    
+    <view class="feature-item" bindtap="goCustomerService">
+      <view class="feature-left">
+        <text class="feature-icon">👤</text>
+        <text class="feature-text">联系客服</text>
+      </view>
+      <text class="feature-arrow">›</text>
+    </view>
+    
+    <view class="feature-item" bindtap="goMore">
+      <view class="feature-left">
+        <text class="feature-icon">📋</text>
+        <text class="feature-text">更多</text>
+      </view>
+      <text class="feature-arrow">›</text>
+    </view>
+    
+    <view class="feature-item" bindtap="clearCache">
+      <view class="feature-left">
+        <text class="feature-icon">🗑</text>
+        <text class="feature-text">清理缓存</text>
+      </view>
+      <text class="feature-arrow">›</text>
+    </view>
+  </view>
+  
+  <!-- 邀请好友 -->
+  <view class="invite-section">
+    <view class="invite-content">
+      <view class="invite-text">
+        <text class="invite-title">邀请好友相亲</text>
+        <button class="invite-btn" bindtap="goInvite">去邀请</button>
+      </view>
+      <image class="invite-img" src="/images/invite-illustration.png" mode="aspectFit"></image>
+    </view>
+  </view>
+  
+  <!-- 退出登录 -->
+  <view class="logout-section">
+    <button class="logout-btn" bindtap="handleLogout">退出登录</button>
+  </view>
+</view>

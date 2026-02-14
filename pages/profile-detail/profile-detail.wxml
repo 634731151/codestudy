@@ -1,0 +1,228 @@
+<view class="container">
+  <!-- 顶部档案信息 -->
+  <view class="header">
+    <view class="header-top">
+      <text class="archive-no">档案号：{{profile.shortId || '--'}}</text>
+    </view>
+    
+    <view class="publisher-info">
+      <image class="publisher-avatar" src="{{profile.coverImage || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <view class="publisher-detail">
+        <text class="publisher-text">该档案由 {{publisher.nickName || '未知'}}({{relationOptions[profile.relation] || '本人'}}) 发布</text>
+        <view class="badge-list">
+          <view class="badge vip-badge" wx:if="{{profile.isVip}}">VIP</view>
+          <view class="badge realname-badge" wx:if="{{profile.isRealName}}">实名</view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-bar">
+    <view class="action-item" bindtap="reportProfile">
+      <text class="action-icon">🚨</text>
+      <text class="action-text">举报</text>
+    </view>
+    <view class="action-item" bindtap="favoriteProfile">
+      <text class="action-icon">⭐</text>
+      <text class="action-text">收藏</text>
+    </view>
+    <view class="action-item" bindtap="shareProfile">
+      <text class="action-icon">📤</text>
+      <text class="action-text">分享</text>
+    </view>
+  </view>
+
+  <!-- 基本信息 -->
+  <view class="section">
+    <view class="section-title">基本信息</view>
+    <view class="info-grid">
+      <view class="info-item">
+        <text class="info-label">性别</text>
+        <text class="info-value {{profile.gender == 0 ? 'boy' : 'girl'}}">{{genderOptions[profile.gender] || '--'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">年龄</text>
+        <text class="info-value {{profile.gender == 0 ? 'boy' : 'girl'}}">{{computedAge || '--'}}岁</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">身高</text>
+        <text class="info-value {{profile.gender == 0 ? 'boy' : 'girl'}}">{{heightOptions[profile.height] || '--'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">学历</text>
+        <text class="info-value {{profile.gender == 0 ? 'boy' : 'girl'}}">{{educationOptions[profile.education] || '--'}}</text>
+      </view>
+      <view class="info-item">
+        <text class="info-label">婚史</text>
+        <text class="info-value {{profile.gender == 0 ? 'boy' : 'girl'}}">{{maritalStatusOptions[profile.maritalStatus] || '--'}}</text>
+      </view>
+    </view>
+    
+    <view class="info-list">
+      <view class="info-row">
+        <text class="row-label">属相</text>
+        <text class="row-value">{{zodiacOptions[profile.zodiac] || '--'}}</text>
+        <text class="row-label">星座</text>
+        <text class="row-value">{{constellationOptions[profile.constellation] || '--'}}</text>
+        <text class="row-label">体重</text>
+        <text class="row-value">{{weightOptions[profile.weight] || '--'}}</text>
+      </view>
+    </view>
+
+    <view class="location-list">
+      <view class="location-item">
+        <text class="location-icon">📍</text>
+        <text class="location-label">常驻地</text>
+        <text class="location-value">{{profile.location ? (Array.isArray(profile.location) ? profile.location.join('·') : profile.location) : '--'}}</text>
+      </view>
+      <view class="location-item">
+        <text class="location-icon">📍</text>
+        <text class="location-label">户籍地</text>
+        <text class="location-value">{{profile.hometown ? (Array.isArray(profile.hometown) ? profile.hometown.join('·') : profile.hometown) : '--'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 详细信息 -->
+  <view class="section">
+    <view class="section-title">详细信息</view>
+    <view class="detail-list">
+      <view class="detail-item" wx:if="{{profile.salary !== null && profile.salary !== undefined}}">
+        <text class="detail-label">月薪</text>
+        <text class="detail-value">{{salaryOptions[profile.salary] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.school}}">
+        <text class="detail-label">毕业院校</text>
+        <text class="detail-value">{{profile.school}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.major}}">
+        <text class="detail-label">所学专业</text>
+        <text class="detail-value">{{profile.major}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.industry !== null && profile.industry !== undefined}}">
+        <text class="detail-label">从事行业</text>
+        <text class="detail-value">{{industryOptions[profile.industry] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.companyType !== null && profile.companyType !== undefined}}">
+        <text class="detail-label">单位类型</text>
+        <text class="detail-value">{{companyTypeOptions[profile.companyType] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.job !== null && profile.job !== undefined}}">
+        <text class="detail-label">工作内容及职务</text>
+        <text class="detail-value">{{jobOptions[profile.job] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.house !== null && profile.house !== undefined}}">
+        <text class="detail-label">购房情况</text>
+        <text class="detail-value">{{houseOptions[profile.house] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.children !== null && profile.children !== undefined}}">
+        <text class="detail-label">子女情况</text>
+        <text class="detail-value">{{childrenOptions[profile.children] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.parents !== null && profile.parents !== undefined}}">
+        <text class="detail-label">父母状况</text>
+        <text class="detail-value">{{parentsOptions[profile.parents] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.car !== null && profile.car !== undefined}}">
+        <text class="detail-label">购车情况</text>
+        <text class="detail-value">{{carOptions[profile.car] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.wantChildren !== null && profile.wantChildren !== undefined}}">
+        <text class="detail-label">要孩子吗</text>
+        <text class="detail-value">{{wantChildrenOptions[profile.wantChildren] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.marriageTime !== null && profile.marriageTime !== undefined}}">
+        <text class="detail-label">何时结婚</text>
+        <text class="detail-value">{{marriageTimeOptions[profile.marriageTime] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.smoke !== null && profile.smoke !== undefined}}">
+        <text class="detail-label">是否吸烟</text>
+        <text class="detail-value">{{smokeOptions[profile.smoke] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.drink !== null && profile.drink !== undefined}}">
+        <text class="detail-label">是否喝酒</text>
+        <text class="detail-value">{{drinkOptions[profile.drink] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.figure !== null && profile.figure !== undefined}}">
+        <text class="detail-label">身材体型</text>
+        <text class="detail-value">{{figureOptions[profile.figure] || '--'}}</text>
+      </view>
+      <view class="detail-item" wx:if="{{profile.nation !== null && profile.nation !== undefined}}">
+        <text class="detail-label">民族</text>
+        <text class="detail-value">{{nationOptions[profile.nation] || '--'}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 个性介绍 -->
+  <view class="section">
+    <view class="section-title">个性介绍</view>
+    <view class="introduction-box" wx:if="{{profile.introduction}}">
+      <text class="introduction-text">{{profile.introduction}}</text>
+    </view>
+    <view class="empty-content" wx:if="{{!profile.introduction}}">
+      <text class="empty-text">暂未填写</text>
+    </view>
+  </view>
+
+  <!-- 择偶标准 -->
+  <view class="section">
+    <view class="section-title">择偶标准</view>
+    <view class="mate-standard" wx:if="{{profile.mateAgeRange || profile.mateContent}}">
+      <view class="mate-item" wx:if="{{profile.mateAgeRange}}">
+        <text class="mate-label">年龄范围</text>
+        <text class="mate-value">{{profile.mateAgeRange}}</text>
+      </view>
+      <view class="mate-content" wx:if="{{profile.mateContent}}">
+        <text class="mate-text">{{profile.mateContent}}</text>
+      </view>
+    </view>
+    <view class="empty-content" wx:if="{{!profile.mateAgeRange && !profile.mateContent}}">
+      <text class="empty-text">暂未填写</text>
+    </view>
+  </view>
+
+  <!-- 相册 -->
+  <view class="section">
+    <view class="section-title">相册</view>
+    <view class="photo-list" wx:if="{{profile.photos && profile.photos.length > 0}}">
+      <image 
+        wx:for="{{profile.photos}}" 
+        wx:key="index"
+        class="photo-item" 
+        src="{{item}}" 
+        mode="aspectFill"
+        bindtap="previewPhoto"
+        data-url="{{item}}"
+      ></image>
+    </view>
+    <view class="empty-photos" wx:else>
+      <text class="empty-text">暂未上传照片</text>
+      <text class="empty-tip">提醒TA上传</text>
+    </view>
+  </view>
+
+  <!-- 底部占位，防止内容被悬浮栏遮挡 -->
+  <view class="bottom-placeholder"></view>
+</view>
+
+<!-- 底部悬浮操作栏 -->
+<view class="bottom-action-bar">
+  <!-- 当前用户发布的档案 -->
+  <view class="action-bar-owner" wx:if="{{isOwner}}">
+    <view class="action-btn" bindtap="goToUploadPhoto">
+      <text class="btn-text">上传照片</text>
+    </view>
+    <view class="action-btn" bindtap="goToEditProfile">
+      <text class="btn-text">修改档案</text>
+    </view>
+  </view>
+  <!-- 其他用户发布的档案 -->
+  <view class="action-bar-visitor" wx:else>
+    <view class="action-btn primary" bindtap="sayHello">
+      <text class="btn-icon">💬</text>
+      <text class="btn-text">联系发布者</text>
+    </view>
+  </view>
+</view>

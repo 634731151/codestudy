@@ -1,0 +1,407 @@
+/* pages/profile-detail/profile-detail.wxss */
+
+.container {
+  padding: 20rpx;
+  padding-bottom: 140rpx;
+  background-color: #f5f5f5;
+  min-height: 100vh;
+}
+
+/* 顶部档案信息 */
+.header {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.header-top {
+  margin-bottom: 20rpx;
+}
+
+.archive-no {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.publisher-info {
+  display: flex;
+  align-items: center;
+}
+
+.publisher-avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50%;
+  margin-right: 20rpx;
+  background-color: #f0f0f0;
+}
+
+.publisher-detail {
+  flex: 1;
+}
+
+.publisher-text {
+  font-size: 28rpx;
+  color: #333;
+  display: block;
+  margin-bottom: 10rpx;
+}
+
+.badge-list {
+  display: flex;
+  gap: 10rpx;
+}
+
+.badge {
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  font-size: 22rpx;
+}
+
+.vip-badge {
+  background-color: #ffd700;
+  color: #333;
+}
+
+.realname-badge {
+  background-color: #4caf50;
+  color: #fff;
+}
+
+/* 操作按钮 */
+.action-bar {
+  display: flex;
+  justify-content: space-around;
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.action-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.action-icon {
+  font-size: 40rpx;
+  margin-bottom: 8rpx;
+}
+
+.action-text {
+  font-size: 26rpx;
+  color: #666;
+}
+
+/* 信息区块 */
+.section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+  padding-left: 20rpx;
+  border-left: 8rpx solid #4caf50;
+}
+
+/* 基本信息网格 */
+.info-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+  margin-bottom: 20rpx;
+}
+
+.info-item {
+  text-align: center;
+  padding: 24rpx 10rpx;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+}
+
+.info-label {
+  font-size: 24rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 8rpx;
+}
+
+.info-value {
+  font-size: 28rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.info-value.boy {
+  color: #4a90e2;
+}
+
+.info-value.girl {
+  color: #e74c3c;
+}
+
+/* 属相、星座、体重行 */
+.info-list {
+  margin-bottom: 20rpx;
+}
+
+.info-row {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 20rpx 0;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+}
+
+.row-label {
+  font-size: 24rpx;
+  color: #999;
+}
+
+.row-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 位置信息列表 */
+.location-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.location-item {
+  display: flex;
+  align-items: center;
+  padding: 20rpx;
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+}
+
+.location-icon {
+  font-size: 32rpx;
+  margin-right: 12rpx;
+}
+
+.location-label {
+  font-size: 26rpx;
+  color: #666;
+  margin-right: 12rpx;
+  flex-shrink: 0;
+}
+
+.location-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+/* 详细信息列表 */
+.detail-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.detail-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+
+.detail-item:last-child {
+  border-bottom: none;
+}
+
+.detail-label {
+  font-size: 28rpx;
+  color: #666;
+  flex-shrink: 0;
+}
+
+.detail-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+  text-align: right;
+  margin-left: 20rpx;
+}
+
+/* 个性介绍 */
+.introduction-content {
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+  padding: 24rpx;
+}
+
+.intro-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+.empty-content {
+  text-align: center;
+  padding: 40rpx 0;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  color: #999;
+}
+
+/* 择偶标准 */
+.mate-standard {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.mate-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 16rpx 0;
+  border-bottom: 1rpx solid #f0f0f0;
+}
+
+.mate-item:last-child {
+  border-bottom: none;
+}
+
+.mate-label {
+  font-size: 28rpx;
+  color: #666;
+}
+
+.mate-value {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+
+.mate-content {
+  background-color: #f9f9f9;
+  border-radius: 12rpx;
+  padding: 24rpx;
+  margin-top: 10rpx;
+}
+
+.mate-text {
+  font-size: 28rpx;
+  color: #333;
+  line-height: 1.6;
+}
+
+/* 相册 - 9宫格布局 */
+.photo-list {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0 -10rpx;
+}
+
+.photo-item {
+  width: calc(33.333% - 20rpx);
+  height: 220rpx;
+  margin: 10rpx;
+  border-radius: 12rpx;
+  background-color: #f0f0f0;
+}
+
+.empty-photos {
+  text-align: center;
+  padding: 60rpx 0;
+}
+
+.empty-photos .empty-text {
+  font-size: 28rpx;
+  color: #999;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.empty-tip {
+  font-size: 26rpx;
+  color: #4caf50;
+}
+
+/* 底部占位 */
+.bottom-placeholder {
+  height: 120rpx;
+}
+
+/* 底部悬浮操作栏 */
+.bottom-action-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background-color: #fff;
+  padding: 20rpx 30rpx;
+  padding-bottom: calc(20rpx + env(safe-area-inset-bottom));
+  box-shadow: 0 -2rpx 10rpx rgba(0, 0, 0, 0.1);
+  z-index: 100;
+}
+
+/* 发布者操作栏 */
+.action-bar-owner {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-bar-owner .action-btn {
+  flex: 1;
+  height: 80rpx;
+  background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 100%);
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.action-bar-owner .btn-text {
+  font-size: 30rpx;
+  color: #90EE90;
+  font-weight: 500;
+}
+
+/* 访客操作栏 */
+.action-bar-visitor {
+  display: flex;
+  justify-content: center;
+}
+
+.action-bar-visitor .action-btn {
+  width: 100%;
+  height: 80rpx;
+  background: linear-gradient(135deg, #1a472a 0%, #2d5a3d 100%);
+  border-radius: 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10rpx;
+}
+
+.action-bar-visitor .btn-icon {
+  font-size: 32rpx;
+}
+
+.action-bar-visitor .btn-text {
+  font-size: 30rpx;
+  color: #90EE90;
+  font-weight: 500;
+}
+
+.action-btn:active {
+  opacity: 0.8;
+}

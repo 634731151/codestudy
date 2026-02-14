@@ -1,0 +1,61 @@
+<view class="container">
+  <!-- 头部搜索栏 -->
+  <view class="header">
+    <view class="search-bar">
+      <icon type="search" size="24" color="#999" />
+      <text class="search-placeholder">搜索收藏</text>
+    </view>
+  </view>
+  
+  <!-- 收藏列表 -->
+  <view class="favorite-list">
+    <!-- 收藏项 1 -->
+    <view class="favorite-item">
+      <image class="favorite-avatar" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=beautiful%20Chinese%20woman%20avatar%2C%20natural%20smile%2C%20elegant%20style&image_size=square" mode="aspectFill" />
+      <view class="favorite-content">
+        <view class="favorite-header">
+          <text class="favorite-name">李小姐</text>
+          <text class="favorite-age">28岁</text>
+        </view>
+        <text class="favorite-detail">本科 | 165cm | 教师</text>
+        <text class="favorite-time">收藏于 2026-02-09</text>
+      </view>
+      <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="1">取消</button>
+    </view>
+    
+    <!-- 收藏项 2 -->
+    <view class="favorite-item">
+      <image class="favorite-avatar" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=handsome%20Chinese%20man%20avatar%2C%20confident%20smile%2C%20professional%20style&image_size=square" mode="aspectFill" />
+      <view class="favorite-content">
+        <view class="favorite-header">
+          <text class="favorite-name">王先生</text>
+          <text class="favorite-age">32岁</text>
+        </view>
+        <text class="favorite-detail">硕士 | 180cm | 工程师</text>
+        <text class="favorite-time">收藏于 2026-02-08</text>
+      </view>
+      <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="2">取消</button>
+    </view>
+    
+    <!-- 收藏项 3 -->
+    <view class="favorite-item">
+      <image class="favorite-avatar" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pretty%20Chinese%20woman%20avatar%2C%20friendly%20smile%2C%20casual%20style&image_size=square" mode="aspectFill" />
+      <view class="favorite-content">
+        <view class="favorite-header">
+          <text class="favorite-name">张女士</text>
+          <text class="favorite-age">26岁</text>
+        </view>
+        <text class="favorite-detail">本科 | 160cm | 设计师</text>
+        <text class="favorite-time">收藏于 2026-02-07</text>
+      </view>
+      <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="3">取消</button>
+    </view>
+  </view>
+  
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{favoriteList.length === 0}}">
+    <image class="empty-icon" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=empty%20state%20illustration%2C%20simple%20design%2C%20no%20favorites&image_size=square" mode="aspectFit" />
+    <text class="empty-text">暂无收藏</text>
+    <button class="empty-btn" bindtap="goToHome">去首页看看</button>
+  </view>
+</view>

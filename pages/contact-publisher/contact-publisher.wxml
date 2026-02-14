@@ -1,0 +1,94 @@
+<view class="container">
+  <!-- 顶部发布者信息 -->
+  <view class="header">
+    <view class="header-top">
+      <image class="publisher-avatar" src="{{publisher.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+      <text class="publisher-name">{{publisher.nickname}}</text>
+      <view class="like-btn" bindtap="likePublisher">
+        <text class="like-icon">👍</text>
+        <text class="like-count">{{publisher.likeCount}}</text>
+      </view>
+    </view>
+    
+    <view class="action-buttons">
+      <view class="action-btn" bindtap="reportPublisher">
+        <text class="action-icon">⚠️</text>
+        <text class="action-text">举报/投诉</text>
+      </view>
+      <view class="action-btn" bindtap="addToBlacklist">
+        <text class="action-icon">🚫</text>
+        <text class="action-text">黑名单</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 联系方式按钮 -->
+  <view class="contact-buttons">
+    <view class="contact-btn" bindtap="sayHello">
+      <text class="contact-icon">💬</text>
+      <text class="contact-text">打个招呼</text>
+    </view>
+    <view class="contact-btn" bindtap="wechatContact">
+      <text class="contact-icon">💚</text>
+      <text class="contact-text">微信联系</text>
+    </view>
+    <view class="contact-btn" bindtap="phoneContact">
+      <text class="contact-icon">📞</text>
+      <text class="contact-text">联系电话</text>
+    </view>
+    <view class="contact-btn" bindtap="sendMessage">
+      <text class="contact-icon">💭</text>
+      <text class="contact-text">发私信</text>
+    </view>
+  </view>
+
+  <!-- 档案信息 -->
+  <view class="profile-section">
+    <view class="section-title">{{publisher.nickname}}发布的档案</view>
+    
+    <!-- 发布者的所有公开档案 -->
+    <block wx:for="{{publisherProfiles}}" wx:key="_id">
+      <!-- 档案卡片包装器 -->
+      <view class="profile-card-wrapper">
+        <!-- 档案卡片 -->
+        <view class="profile-card" bindtap="goProfileDetail" data-id="{{item._id}}">
+          <!-- 左侧头像 -->
+          <view class="avatar-section">
+            <image class="avatar" src="{{item.coverImage || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          </view>
+
+          <!-- 右侧信息 -->
+          <view class="info-section">
+            <!-- 基本信息标签 -->
+            <view class="basic-tags">
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{item.computedAge || '--'}}岁</view>
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{heightOptions[item.height] || '--'}}</view>
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{educationOptions[item.education] || '--'}}</view>
+            </view>
+
+            <!-- 婚姻状况和个性签名 -->
+            <view class="detail-row">
+              <text class="marital-status">{{maritalStatusOptions[item.maritalStatus] || '--'}}</text>
+              <text class="divider" wx:if="{{item.introduction}}">|</text>
+              <text class="introduction">{{item.introduction || '随缘，惜缘。'}}</text>
+            </view>
+          </view>
+        </view>
+
+        <!-- 底部发布信息 -->
+        <view class="card-footer">
+          <text class="publisher-text">该档案由 {{item.publisherName || '未知'}}({{relationOptions[item.relation] || '本人'}}) 发布</text>
+          <view class="badge-list">
+            <view class="badge vip-badge" wx:if="{{item.isVip}}">VIP</view>
+            <view class="badge realname-badge" wx:if="{{item.isRealName}}">实名</view>
+          </view>
+        </view>
+      </view>
+    </block>
+    
+    <!-- 无档案时的提示 -->
+    <view class="empty-content" wx:if="{{!publisherProfiles || publisherProfiles.length == 0}}">
+      <text class="empty-text">暂未发布档案</text>
+    </view>
+  </view>
+</view>

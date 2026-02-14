@@ -1,0 +1,165 @@
+/* 关系选择页面样式 */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+}
+
+/* 头部 */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 50px;
+  padding: 0 20rpx;
+  background-color: #fff;
+  border-bottom: 1rpx solid #e5e5e5;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+}
+
+.header-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+}
+
+/* 档案数量 */
+.profile-count {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16rpx 24rpx;
+  background-color: #f6ffed;
+  border-bottom: 1rpx solid #d9f7be;
+}
+
+.count-text {
+  font-size: 24rpx;
+  color: #52c41a;
+  flex: 1;
+}
+
+.view-btn {
+  font-size: 24rpx;
+  color: #52c41a;
+  font-weight: 500;
+}
+
+/* 内容区域 */
+.content {
+  flex: 1;
+  padding: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 32rpx;
+}
+
+/* 问题区域 */
+.question-section {
+  background-color: #fff;
+  padding: 32rpx;
+  border-radius: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.08);
+}
+
+.question-title {
+  display: block;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 16rpx;
+  line-height: 1.4;
+}
+
+.question-desc {
+  font-size: 24rpx;
+  color: #666;
+  line-height: 1.5;
+}
+
+/* 关系选择网格 */
+.relation-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+}
+
+.relation-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 120rpx;
+  background-color: #fff;
+  border: 2rpx solid #52c41a;
+  border-radius: 12rpx;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+
+.relation-item:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(82, 196, 26, 0.2);
+}
+
+.relation-item.selected {
+  background-color: #52c41a;
+  box-shadow: 0 4rpx 16rpx rgba(82, 196, 26, 0.3);
+}
+
+.relation-text {
+  font-size: 28rpx;
+  font-weight: 500;
+  color: #52c41a;
+  transition: color 0.3s;
+}
+
+.relation-item.selected .relation-text {
+  color: #fff;
+}
+
+/* 底部按钮 */
+.footer-btn {
+  margin-top: 24rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.next-btn {
+  width: 80%;
+  height: 90rpx;
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #fff;
+  background-color: #52c41a;
+  border-radius: 45rpx;
+  border: none;
+  transition: all 0.3s;
+  box-shadow: 0 4rpx 16rpx rgba(82, 196, 26, 0.3);
+}
+
+.next-btn:hover {
+  background-color: #73d13d;
+  box-shadow: 0 6rpx 24rpx rgba(82, 196, 26, 0.4);
+  transform: translateY(-2rpx);
+}
+
+.next-btn:active {
+  transform: translateY(0);
+}
+
+.next-btn[disabled] {
+  background-color: #f0f0f0;
+  color: #999;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.next-btn::after {
+  border: none;
+}
