@@ -5,6 +5,8 @@ Page({
   data: {
     // 当前城市
     currentCity: '杭州市',
+    // 当前地区（省-市）
+    currentRegion: ['浙江省', '杭州市'],
     // 档案列表
     profileList: [],
     // 是否加载中
@@ -104,20 +106,19 @@ Page({
     });
   },
 
-  // 选择城市
-  selectCity() {
-    wx.showActionSheet({
-      itemList: ['杭州市', '北京市', '上海市', '广州市', '深圳市', '南京市', '苏州市'],
-      success: (res) => {
-        const cities = ['杭州市', '北京市', '上海市', '广州市', '深圳市', '南京市', '苏州市'];
-        this.setData({
-          currentCity: cities[res.tapIndex],
-          page: 1,
-          profileList: []
-        }, () => {
-          this.loadProfileList();
-        });
-      }
+  // 选择城市（使用微信内置的region选择器）
+  bindRegionChange(e) {
+    const region = e.detail.value;
+    console.log('选择的地区:', region);
+    
+    // 更新当前地区和城市
+    this.setData({
+      currentRegion: region,
+      currentCity: region[1], // 使用市作为当前城市
+      page: 1,
+      profileList: []
+    }, () => {
+      this.loadProfileList();
     });
   },
 

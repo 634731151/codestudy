@@ -154,6 +154,33 @@
   position: relative;
 }
 
+/* 切换动画效果 */
+.animate-fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 无档案时的样式 */
+.empty-profile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48rpx 24rpx;
+  gap: 24rpx;
+  height: 420rpx;
+}
+
 .user-basic {
   display: flex;
   align-items: flex-start;

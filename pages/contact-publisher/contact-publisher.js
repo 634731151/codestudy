@@ -30,8 +30,23 @@ Page({
   onLoad(options) {
     console.log('联系页面加载参数:', options);
     
-    // 这里可以从选项中获取发布者信息和档案信息
-    if (options.profileId) {
+    // 从聊天页面跳转过来，使用传递的联系信息
+    if (options.contactId && options.contactName) {
+      console.log('从聊天页面跳转，使用传递的联系信息');
+      const publisher = {
+        nickname: decodeURIComponent(options.contactName || '未知用户'),
+        avatarUrl: decodeURIComponent(options.contactAvatar || 'https://img.icons8.com/color/100/000000/user.png'),
+        likeCount: 0,
+        openId: options.contactId
+      };
+      
+      this.setData({ publisher });
+      
+      // 加载发布者的所有公开档案
+      this.loadPublisherProfiles(publisher.openId);
+    } 
+    // 从档案详情页面跳转过来，加载完整信息
+    else if (options.profileId) {
       this.loadProfileAndPublisherInfo(options.profileId);
     }
   },

@@ -10,6 +10,7 @@
     "pages/profile-detail/profile-detail",
     "pages/contact-publisher/contact-publisher",
     "pages/chat-room/chat-room",
+    "pages/city-select/city-select",
     "pages/admin/admin"
   ],
   "window": {

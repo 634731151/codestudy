@@ -1,12 +1,4 @@
 <view class="container">
-  <!-- 头部搜索栏 -->
-  <view class="header">
-    <view class="search-bar" bindtap="onSearch">
-      <icon type="search" size="24" color="#999" />
-      <text class="search-placeholder">搜索聊天</text>
-    </view>
-  </view>
-  
   <!-- 消息列表 -->
   <view class="message-list">
     <!-- 加载中 -->

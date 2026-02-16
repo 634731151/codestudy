@@ -1,0 +1,52 @@
+<view class="container">
+  <!-- 顶部导航栏 -->
+  <view class="header">
+    <view class="header-left" bindtap="cancelSelection">
+      <text class="header-btn">取消</text>
+    </view>
+    <view class="header-title">选择城市</view>
+    <view class="header-right" bindtap="confirmSelection">
+      <text class="header-btn confirm-btn">{{selectedCity ? '确定' : '完成'}}</text>
+    </view>
+  </view>
+
+  <!-- 内容区域 -->
+  <view class="content">
+    <!-- 省份选择 -->
+    <view class="section">
+      <text class="section-title">选择省份</text>
+      <scroll-view class="province-list" scroll-y>
+        <view 
+          wx:for="{{provinces}}" 
+          wx:key="id"
+          class="province-item {{selectedProvince && selectedProvince.id === item.id ? 'selected' : ''}}"
+          bindtap="selectProvince"
+          data-id="{{item.id}}"
+        >
+          <text class="province-name">{{item.name}}</text>
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 城市选择 -->
+    <view class="section">
+      <text class="section-title">选择城市</text>
+      <scroll-view class="city-list" scroll-y>
+        <view wx:if="{{currentCities.length === 0}}" class="empty-state">
+          <text class="empty-text">请先选择省份</text>
+        </view>
+        <view wx:else>
+          <view 
+            wx:for="{{currentCities}}" 
+            wx:key="id"
+            class="city-item {{selectedCity && selectedCity.id === item.id ? 'selected' : ''}}"
+            bindtap="selectCity"
+            data-id="{{item.id}}"
+          >
+            <text class="city-name">{{item.name}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

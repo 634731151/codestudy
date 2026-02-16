@@ -11,7 +11,7 @@
 /* 消息列表 */
 .message-list {
   flex: 1;
-  padding: 20rpx 24rpx 100rpx 24rpx;
+  padding: 20rpx 24rpx 160rpx 24rpx;
   box-sizing: border-box;
 }
 
@@ -47,7 +47,7 @@
 .message-item {
   display: flex;
   margin-bottom: 20rpx;
-  align-items: flex-end;
+  align-items: flex-start;
   position: relative;
 }
 
@@ -112,49 +112,59 @@
 }
 
 /* 消息状态 */
-.message-status-container {
-  margin-right: 8rpx;
+.message-status.error {
+  color: #ff4d4f;
+}
+
+.message-status.unread {
+  color: #1890ff;
+  font-weight: bold;
+}
+
+/* 消息主容器 */
+.message-main {
   display: flex;
+  flex-direction: column;
   align-items: flex-end;
-  padding-bottom: 4rpx;
+  max-width: 65%;
+}
+
+/* 消息气泡 */
+.message-bubble {
+  max-width: 100%;
+  padding: 18rpx 24rpx;
+  border-radius: 18rpx;
+  position: relative;
+  box-shadow: 0 1rpx 2rpx rgba(0, 0, 0, 0.05);
+}
+
+/* 消息状态容器 */
+.message-status-container {
+  margin-top: 4rpx;
+  display: flex;
+  align-items: center;
 }
 
 .message-status {
   font-size: 20rpx;
   color: #999;
-  margin-left: 8rpx;
   vertical-align: middle;
 }
 
-.message-status.error {
-  color: #ff4d4f;
-}
-
 /* 我的消息样式调整 */
-.my-message .message-status-container {
+.my-message .message-main {
   order: 1;
-  margin-right: 8rpx;
-  margin-left: 0;
-}
-
-.my-message .message-status {
-  margin-left: 0;
-  margin-right: 0;
-}
-
-.my-message .message-bubble {
-  order: 2;
 }
 
 .my-message .message-avatar {
-  order: 3;
+  order: 2;
 }
 
 /* 消息气泡尖角 */
 .message-bubble::before {
   content: '';
   position: absolute;
-  bottom: 12rpx;
+  top: 12rpx;
   width: 0;
   height: 0;
   border: 12rpx solid transparent;

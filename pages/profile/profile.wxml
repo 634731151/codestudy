@@ -40,7 +40,7 @@
     <view class="profile-content">
       <!-- 有档案时的显示内容 -->
       <block wx:if="{{profiles[activeProfile].status != 'empty'}}">
-        <view class="profile-info">
+        <view class="profile-info animate-fade-in">
 
           <view class="user-basic">
             <image class="avatar-large" src="{{profiles[activeProfile].data.coverImage || userInfo.avatarUrl || '/images/default-avatar.png'}}" mode="aspectFill"></image>
@@ -112,13 +112,13 @@
 
       <!-- 无档案时的显示内容 -->
       <block wx:else>
-        <view class="empty-profile">
+        <view class="empty-profile animate-fade-in">
           <view class="empty-illustration">
             <view class="document-icon">
               <text class="icon-text">📄</text>
             </view>
           </view>
-          <text class="empty-tip">您还可以帮亲朋好友发布{{3 - activeProfile}}份档案</text>
+          <text class="empty-tip">您还可以帮亲朋好友发布{{remainingProfileCount}}份档案</text>
           <button class="publish-btn" bindtap="goPublishProfile">立即发布</button>
         </view>
       </block>

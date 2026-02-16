@@ -20,8 +20,11 @@ Page({
     showSystemMessage: true,
     // 最后一条消息ID
     lastMessageId: '',
-    // 数据库监听器
-    messageWatcher: null
+    // 智能轮询相关
+    pollingTimer: null,
+    pollingInterval: 5000, // 5秒基础间隔
+    lastCheckTime: 0,
+    isPollingActive: false
   },
 
   onLoad(options) {
@@ -76,8 +79,8 @@ Page({
     // 加载历史消息
     this.loadMessages();
     
-    // 监听新消息
-    this.watchNewMessages();
+    // 启动智能轮询（替代实时监听）
+    this.startSmartPolling();
     
     // 如果需要发送打招呼消息
     if (sendGreeting) {
@@ -85,12 +88,30 @@ Page({
     }
   },
 
-  // 页面卸载时关闭监听器
+  // 页面卸载时停止轮询
   onUnload() {
-    console.log('页面卸载，关闭消息监听器');
-    if (this.data.messageWatcher) {
-      this.data.messageWatcher.close();
-      this.data.messageWatcher = null;
+    console.log('页面卸载，停止智能轮询');
+    this.stopSmartPolling();
+
+    // 更新未读消息计数
+    const app = getApp();
+    if (app.updateUnreadCount) {
+      console.log('更新未读消息计数');
+      app.updateUnreadCount();
+    }
+  },
+  
+  // 页面隐藏时暂停轮询
+  onHide() {
+    console.log('页面隐藏，暂停轮询');
+    this.stopSmartPolling();
+  },
+  
+  // 页面显示时恢复轮询
+  onShow() {
+    console.log('页面显示，恢复轮询');
+    if (this.data.isPollingActive) {
+      this.startSmartPolling();
     }
   },
   
@@ -113,96 +134,289 @@ Page({
     }, 300);
   },
 
-  // 监听新消息
-  watchNewMessages() {
-    console.log('开始监听新消息');
+  // 启动智能轮询（替代实时监听）
+  startSmartPolling() {
+    console.log('启动智能轮询');
     
-    const db = wx.cloud.database();
+    if (this.data.pollingTimer) {
+      clearTimeout(this.data.pollingTimer);
+    }
     
-    // 监听两个用户之间的消息
-    this.data.messageWatcher = db.collection('messages')
-      .where({
-        $or: [
-          {
-            senderId: this.data.myOpenId,
-            receiverId: this.data.contactId
-          },
-          {
-            senderId: this.data.contactId,
-            receiverId: this.data.myOpenId
-          }
-        ]
-      })
-      .orderBy('createdAt', 'desc')
-      .limit(1)
-      .watch({
-        onChange: (snapshot) => {
-          console.log('收到新消息:', snapshot);
+    this.setData({
+      isPollingActive: true,
+      lastCheckTime: Date.now()
+    });
+    
+    this.executePolling();
+  },
+  
+  // 停止智能轮询
+  stopSmartPolling() {
+    console.log('停止智能轮询');
+    
+    if (this.data.pollingTimer) {
+      clearTimeout(this.data.pollingTimer);
+      this.data.pollingTimer = null;
+    }
+    
+    this.setData({
+      isPollingActive: false
+    });
+  },
+  
+  // 执行轮询检查
+  async executePolling() {
+    if (!this.data.isPollingActive) return;
+    
+    try {
+      console.log('执行轮询检查，上次检查时间:', new Date(this.data.lastCheckTime));
+      
+      // 调用云函数检查新消息
+      const newMessages = await this.checkNewMessages(this.data.lastCheckTime);
+      
+      if (newMessages.length > 0) {
+        console.log('发现新消息:', newMessages.length);
+        this.handleNewMessages(newMessages);
+        
+        // 有新消息时缩短轮询间隔
+        this.adjustPollingInterval(true);
+      } else {
+        console.log('没有新消息');
+        // 无新消息时延长轮询间隔
+        this.adjustPollingInterval(false);
+      }
+      
+      // 更新最后检查时间
+      this.setData({
+        lastCheckTime: Date.now()
+      });
+      
+    } catch (error) {
+      console.error('轮询检查失败:', error);
+      // 错误时延长轮询间隔
+      this.adjustPollingInterval(false, true);
+    }
+    
+    // 安排下一次轮询
+    this.scheduleNextPolling();
+  },
+  
+  // 检查新消息
+  async checkNewMessages(sinceTime) {
+    // 收集本地消息的ID，用于查询状态变化
+    const messageIds = this.data.messages.map(msg => msg.id);
+    
+    return new Promise((resolve, reject) => {
+      wx.cloud.callFunction({
+        name: 'getMessages',
+        data: {
+          userId: this.data.myOpenId,
+          contactId: this.data.contactId,
+          limit: 20,
+          offset: 0,
+          sinceTime: sinceTime, // 只检查指定时间之后的消息
+          messageIds: messageIds // 传入本地消息ID，用于查询状态变化
+        }
+      }).then(res => {
+        if (res.result && res.result.success) {
+          const messages = res.result.data.messages || [];
+          const statusChanges = res.result.data.statusChanges || [];
           
-          if (snapshot.type === 'init') {
-            console.log('初始化监听，跳过');
-            return;
-          }
-          
-          const docs = snapshot.docs;
-          if (docs.length === 0) {
-            console.log('没有新消息');
-            return;
-          }
-          
-          const newMessage = docs[0];
-          console.log('新消息内容:', newMessage);
-          
-          // 检查是否是新消息（不在当前消息列表中）
-          const isExistingMessage = this.data.messages.some(msg => msg.id === newMessage._id);
-          if (isExistingMessage) {
-            console.log('消息已存在，跳过');
-            return;
-          }
-          
-          // 格式化新消息
-          const date = new Date(newMessage.createdAt);
-          const time = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
-          
-          // 检查是否需要显示时间分组
-          let showTime = false;
-          if (this.data.messages.length === 0) {
-            showTime = true;
-          } else {
-            const lastMsg = this.data.messages[this.data.messages.length - 1];
-            const lastTime = new Date(lastMsg.time);
-            const timeDiff = date - lastTime;
-            if (timeDiff > 5 * 60 * 1000) { // 5分钟以上显示时间
-              showTime = true;
-            }
-          }
-          
-          const formattedMessage = {
-            id: newMessage._id,
-            senderId: newMessage.senderId,
-            content: newMessage.content,
-            time: time,
-            showTime: showTime,
-            status: newMessage.senderId === this.data.myOpenId ? 'sent' : ''
-          };
-          
-          // 添加到消息列表
-          const updatedMessages = [...this.data.messages, formattedMessage];
-          this.setData({
-            messages: updatedMessages
+          // 过滤出真正的新消息（创建时间在sinceTime之后）
+          const newMessages = messages.filter(msg => {
+            const msgTime = new Date(msg.createdAt).getTime();
+            return msgTime > sinceTime;
           });
           
-          console.log('新消息已添加到列表');
+          // 处理消息状态变化
+          if (statusChanges.length > 0) {
+            this.handleMessageStatusChanges(statusChanges);
+          }
           
-          // 直接定位到最新消息
-          setTimeout(() => {
-            this.directScrollToLatest();
-          }, 100);
-        },
-        onError: (err) => {
-          console.error('监听消息失败:', err);
+          resolve(newMessages);
+        } else {
+          reject(new Error(res.result?.message || '获取消息失败'));
+        }
+      }).catch(reject);
+    });
+  },
+  
+  // 处理消息状态变化
+  handleMessageStatusChanges(statusChanges) {
+    console.log('处理消息状态变化:', statusChanges.length, '条消息');
+    
+    // 更新本地消息状态
+    const updatedMessages = this.data.messages.map(msg => {
+      const changedMsg = statusChanges.find(change => change._id === msg.id);
+      if (changedMsg && changedMsg.status !== msg.status) {
+        console.log('消息状态变化:', msg.content, '从', msg.status, '变为', changedMsg.status);
+        return { ...msg, status: changedMsg.status };
+      }
+      return msg;
+    });
+    
+    // 检查是否有状态变化
+    const hasChanges = JSON.stringify(updatedMessages) !== JSON.stringify(this.data.messages);
+    
+    if (hasChanges) {
+      this.setData({ messages: updatedMessages });
+      // 更新本地缓存
+      this.updateLocalCache(updatedMessages);
+    }
+  },
+  
+  // 处理新消息
+  handleNewMessages(newMessages) {
+    if (newMessages.length === 0) return;
+    
+    // 过滤掉已经存在的消息（避免重复添加）
+    const filteredMessages = newMessages.filter(newMsg => {
+      // 检查消息ID是否已存在
+      const isExistingById = this.data.messages.some(existingMsg => 
+        existingMsg.id === newMsg._id
+      );
+      
+      // 检查是否是刚刚发送的消息（内容、发送者、时间匹配）
+      const isJustSent = this.data.messages.some(existingMsg => 
+        existingMsg.senderId === newMsg.senderId && 
+        existingMsg.content === newMsg.content &&
+        Math.abs(new Date(existingMsg.time).getTime() - new Date(newMsg.createdAt).getTime()) < 3000 &&
+        existingMsg.status === 'unread'
+      );
+      
+      if (isExistingById || isJustSent) {
+        console.log('过滤掉已存在的消息:', newMsg.content, '原因:', isExistingById ? 'ID重复' : '刚发送的消息');
+        return false;
+      }
+      
+      return true;
+    });
+    
+    console.log('原始新消息数量:', newMessages.length);
+    console.log('过滤后新消息数量:', filteredMessages.length);
+    
+    // 格式化新消息
+    const formattedMessages = filteredMessages.map(msg => {
+      const date = new Date(msg.createdAt);
+      const time = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
+      
+      // 检查是否需要显示时间分组
+      let showTime = false;
+      if (this.data.messages.length === 0) {
+        showTime = true;
+      } else {
+        const lastMsg = this.data.messages[this.data.messages.length - 1];
+        const lastTime = new Date(lastMsg.time);
+        const timeDiff = date - lastTime;
+        if (timeDiff > 5 * 60 * 1000) {
+          showTime = true;
+        }
+      }
+      
+      return {
+        id: msg._id,
+        senderId: msg.senderId,
+        content: msg.content,
+        time: time,
+        showTime: showTime,
+        status: msg.senderId === this.data.myOpenId ? msg.status : '' // 显示已读/未读状态
+      };
+    });
+    
+    // 添加到消息列表（如果有新消息）
+    if (filteredMessages.length > 0) {
+      const updatedMessages = [...this.data.messages, ...formattedMessages];
+      this.setData({
+        messages: updatedMessages
+      });
+      
+      // 更新本地缓存
+      this.updateLocalCache(updatedMessages);
+      
+      // 直接定位到最新消息
+      setTimeout(() => {
+        this.directScrollToLatest();
+      }, 100);
+    }
+    
+    // 重要：即使没有新消息添加，也要检查回执状态更新
+    // 因为可能有已存在的消息需要更新回执状态
+    this.updateReadStatus(newMessages);
+  },
+  
+  // 更新已读状态（只有接收者才能更新回执状态）
+  async updateReadStatus(newMessages) {
+    // 找出当前用户接收的未读消息（只有接收者才能更新回执）
+    const receivedUnreadMessages = newMessages.filter(msg => 
+      msg.receiverId === this.data.myOpenId && msg.status === 'unread'
+    );
+    
+    if (receivedUnreadMessages.length === 0) {
+      console.log('没有需要更新回执状态的消息（当前用户是接收者）');
+      return;
+    }
+    
+    console.log('发现需要更新回执状态的消息:', receivedUnreadMessages.length, '条（当前用户是接收者）');
+    
+    try {
+      // 调用云函数更新已读状态
+      await wx.cloud.callFunction({
+        name: 'updateMessageStatus',
+        data: {
+          messageIds: receivedUnreadMessages.map(msg => msg._id || msg.id), // 兼容 _id 和 id
+          status: 'read'
         }
       });
+      console.log(`已将 ${receivedUnreadMessages.length} 条接收的消息更新为已读状态`);
+      
+      // 更新本地消息状态
+      const updatedMessages = this.data.messages.map(msg => {
+        const unreadMsg = receivedUnreadMessages.find(unreadMsg => 
+          unreadMsg._id === msg.id || unreadMsg.id === msg.id
+        );
+        if (unreadMsg) {
+          console.log('更新消息回执状态:', msg.content, '从未读变为已读（接收者阅读）');
+          return { ...msg, status: 'read' };
+        }
+        return msg;
+      });
+      
+      this.setData({ messages: updatedMessages });
+      this.updateLocalCache(updatedMessages);
+      
+    } catch (error) {
+      console.error('更新已读状态失败:', error);
+    }
+  },
+  
+  // 调整轮询间隔
+  adjustPollingInterval(hasNewMessages, isError = false) {
+    let newInterval = this.data.pollingInterval;
+    
+    if (isError) {
+      // 错误时延长间隔
+      newInterval = Math.min(newInterval * 2, 30000); // 最大30秒
+    } else if (hasNewMessages) {
+      // 有新消息时缩短间隔
+      newInterval = Math.max(1000, newInterval / 2); // 最小1秒
+    } else {
+      // 无新消息时延长间隔
+      newInterval = Math.min(30000, newInterval * 1.5); // 最大30秒
+    }
+    
+    console.log('调整轮询间隔:', newInterval, 'ms');
+    this.setData({
+      pollingInterval: newInterval
+    });
+  },
+  
+  // 安排下一次轮询
+  scheduleNextPolling() {
+    if (!this.data.isPollingActive) return;
+    
+    this.data.pollingTimer = setTimeout(() => {
+      this.executePolling();
+    }, this.data.pollingInterval);
   },
 
   // 转换云存储URL为临时下载URL
@@ -266,9 +480,13 @@ Page({
     
     // 先检查本地缓存是否有聊天记录
     const cacheKey = `chat_${this.data.myOpenId}_${this.data.contactId}`;
-    const cachedMessages = wx.getStorageSync(cacheKey);
+    const cacheData = wx.getStorageSync(cacheKey);
+    const cachedMessages = cacheData && cacheData.messages ? cacheData.messages : [];
     
-    if (cachedMessages && cachedMessages.length > 0) {
+    // 检查缓存是否过期
+    const isExpired = this.isCacheExpired(cacheData);
+    
+    if (cachedMessages.length > 0 && !isExpired) {
       console.log('使用本地缓存的消息:', cachedMessages.length);
       console.log('缓存消息第一条:', cachedMessages[0]?.content);
       console.log('缓存消息最后一条:', cachedMessages[cachedMessages.length - 1]?.content);
@@ -291,8 +509,12 @@ Page({
         this.directScrollToLatest();
       }, 100);
       
-      // 在后台更新最新的消息
+      // 立即在后台更新最新的消息（不等待延迟）
+      console.log('立即开始后台更新消息');
       this.updateMessagesFromServer();
+    } else if (cachedMessages.length > 0 && isExpired) {
+      console.log('缓存已过期，直接重新加载服务器消息');
+      this.fetchMessagesFromServer();
     } else {
       // 从服务器获取消息
       this.fetchMessagesFromServer();
@@ -319,12 +541,11 @@ Page({
         const messages = res.result.data.messages || [];
         console.log('获取到的消息:', messages);
         
-        // 反转消息顺序，确保最新的消息在最后面
-        const reversedMessages = messages.reverse();
-        console.log('反转后的消息顺序:', reversedMessages);
+        // 云函数已经返回了正序的消息（最早的在最前面）
+        console.log('服务器返回的消息顺序（最早的在最前面）:', messages);
         
         // 格式化消息时间和状态
-        const formattedMessages = reversedMessages.map((msg, index) => {
+        const formattedMessages = messages.map((msg, index) => {
           const date = new Date(msg.createdAt);
           const time = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
           
@@ -333,9 +554,9 @@ Page({
           if (index === 0) {
             showTime = true;
           } else {
-            const prevMsg = reversedMessages[index - 1];
+            const prevMsg = messages[index - 1];
             const prevDate = new Date(prevMsg.createdAt);
-            const timeDiff = date - prevDate; // 消息现在是正序的，所以用date - prevDate
+            const timeDiff = date - prevDate; // 消息是正序的，所以用date - prevDate
             if (timeDiff > 5 * 60 * 1000) { // 5分钟以上显示时间
               showTime = true;
             }
@@ -347,7 +568,7 @@ Page({
             content: msg.content,
             time: time,
             showTime: showTime,
-            status: msg.senderId === this.data.myOpenId ? 'sent' : ''
+            status: msg.senderId === this.data.myOpenId ? msg.status : '' // 显示已读/未读状态
           };
         });
         
@@ -410,11 +631,11 @@ Page({
       if (res.result && res.result.success) {
         const messages = res.result.data.messages || [];
         
-        // 反转消息顺序，确保最新的消息在最后面
-        const reversedMessages = messages.reverse();
+        // 云函数已经返回了正序的消息（最早的在最前面）
+        console.log('后台更新：服务器返回的消息顺序（最早的在最前面）:', messages);
         
         // 格式化消息时间和状态
-        const formattedMessages = reversedMessages.map((msg, index) => {
+        const formattedMessages = messages.map((msg, index) => {
           const date = new Date(msg.createdAt);
           const time = `${date.getHours().toString().padStart(2, '0')}:${date.getMinutes().toString().padStart(2, '0')}`;
           
@@ -423,10 +644,10 @@ Page({
           if (index === 0) {
             showTime = true;
           } else {
-            const prevMsg = reversedMessages[index - 1];
+            const prevMsg = messages[index - 1];
             const prevDate = new Date(prevMsg.createdAt);
-            const timeDiff = date - prevDate;
-            if (timeDiff > 5 * 60 * 1000) {
+            const timeDiff = date - prevDate; // 消息是正序的，所以用date - prevDate
+            if (timeDiff > 5 * 60 * 1000) { // 5分钟以上显示时间
               showTime = true;
             }
           }
@@ -437,32 +658,52 @@ Page({
             content: msg.content,
             time: time,
             showTime: showTime,
-            status: msg.senderId === this.data.myOpenId ? 'sent' : ''
+            status: msg.senderId === this.data.myOpenId ? msg.status : '' // 显示已读/未读状态
           };
         });
         
-        // 检查是否有新消息
+        // 检查是否有新消息 - 更准确的新消息检测逻辑
         const currentMessages = this.data.messages;
-        const hasNewMessages = formattedMessages.length > currentMessages.length || 
-          (formattedMessages.length === currentMessages.length && 
-           formattedMessages[formattedMessages.length - 1].id !== currentMessages[currentMessages.length - 1].id);
+        let hasNewMessages = false;
+        
+        if (formattedMessages.length > currentMessages.length) {
+          // 消息数量增加，肯定有新消息
+          hasNewMessages = true;
+          console.log('发现新消息：消息数量增加');
+        } else if (formattedMessages.length === currentMessages.length) {
+          // 消息数量相同，检查最后一条消息是否不同
+          if (formattedMessages.length > 0 && currentMessages.length > 0) {
+            const lastServerMsg = formattedMessages[formattedMessages.length - 1];
+            const lastCurrentMsg = currentMessages[currentMessages.length - 1];
+            if (lastServerMsg.id !== lastCurrentMsg.id) {
+              hasNewMessages = true;
+              console.log('发现新消息：最后一条消息不同');
+            }
+          }
+        } else {
+          // 消息数量减少（理论上不应该发生），重新加载
+          hasNewMessages = true;
+          console.log('消息数量异常，重新加载消息列表');
+        }
         
         if (hasNewMessages) {
           console.log('发现新消息，更新消息列表');
+          console.log('服务器消息数量:', formattedMessages.length, '本地消息数量:', currentMessages.length);
           
           this.setData({
             messages: formattedMessages
           });
           
           // 更新本地缓存
-          const cacheKey = `chat_${this.data.myOpenId}_${this.data.contactId}`;
-          wx.setStorageSync(cacheKey, formattedMessages);
+          this.updateLocalCache(formattedMessages);
           console.log('消息已更新到本地缓存');
           
           // 直接定位到最新消息
           setTimeout(() => {
             this.directScrollToLatest();
           }, 100);
+        } else {
+          console.log('没有发现新消息，保持当前消息列表');
         }
       }
     }).catch(err => {
@@ -502,11 +743,15 @@ Page({
     wx.createSelectorQuery().select('#messageList').scrollOffset((res) => {
       if (res) {
         const scrollHeight = res.scrollHeight;
-        console.log('强制滚动到位置:', scrollHeight);
+        const viewportHeight = res.height || 600; // 获取scroll-view的实际高度
+        
+        // 计算需要滚动的距离，考虑输入框的高度
+        const targetScrollTop = scrollHeight - viewportHeight;
+        console.log('强制滚动到位置:', targetScrollTop, '总高度:', scrollHeight, '可视高度:', viewportHeight);
         
         // 方法1：使用wx.pageScrollTo（最可靠）
         wx.pageScrollTo({
-          scrollTop: scrollHeight,
+          scrollTop: targetScrollTop,
           duration: 0, // 无动画
           success: () => {
             console.log('强制滚动成功');
@@ -514,7 +759,7 @@ Page({
           fail: (err) => {
             console.error('强制滚动失败:', err);
             // 备用方法
-            this.backupForceScroll(scrollHeight);
+            this.backupForceScroll(targetScrollTop);
           }
         });
       }
@@ -543,17 +788,19 @@ Page({
       if (res) {
         const scrollHeight = res.scrollHeight;
         const currentScrollTop = res.scrollTop;
-        const viewportHeight = 600; // 估计的scroll-view可见高度
+        const viewportHeight = res.height || 600; // 获取scroll-view的实际高度
         
-        console.log('当前滚动位置:', currentScrollTop, '总高度:', scrollHeight);
+        // 计算底部位置，考虑输入框的高度
+        const bottomPosition = scrollHeight - viewportHeight;
+        console.log('当前滚动位置:', currentScrollTop, '总高度:', scrollHeight, '可视高度:', viewportHeight, '底部位置:', bottomPosition);
         
-        // 如果不在底部（距离底部超过100px），则强制滚动到底部
-        if (scrollHeight - currentScrollTop > viewportHeight + 100) {
+        // 如果不在底部（距离底部超过50px），则强制滚动到底部
+        if (Math.abs(currentScrollTop - bottomPosition) > 50) {
           console.log('需要强制滚动到底部');
           
           // 使用最直接的方法，无动画
           wx.pageScrollTo({
-            scrollTop: scrollHeight,
+            scrollTop: bottomPosition,
             duration: 0
           });
         } else {
@@ -656,8 +903,25 @@ Page({
   updateLocalCache(messages) {
     console.log('更新本地缓存，消息数量:', messages.length);
     const cacheKey = `chat_${this.data.myOpenId}_${this.data.contactId}`;
-    wx.setStorageSync(cacheKey, messages);
-    console.log('本地缓存更新成功');
+    const cacheData = {
+      messages: messages,
+      timestamp: Date.now(), // 添加时间戳，用于判断缓存是否过期
+      messageCount: messages.length
+    };
+    wx.setStorageSync(cacheKey, cacheData);
+    console.log('本地缓存更新成功，时间戳:', cacheData.timestamp);
+  },
+  
+  // 检查缓存是否过期（超过5分钟视为过期）
+  isCacheExpired(cacheData) {
+    if (!cacheData || !cacheData.timestamp) {
+      return true; // 没有时间戳，视为过期
+    }
+    const now = Date.now();
+    const cacheAge = now - cacheData.timestamp;
+    const isExpired = cacheAge > 5 * 60 * 1000; // 5分钟过期
+    console.log('缓存年龄:', cacheAge, 'ms, 是否过期:', isExpired);
+    return isExpired;
   },
 
   // 发送打招呼消息
@@ -691,6 +955,9 @@ Page({
       if (res.result && res.result.success) {
         const moreMessages = res.result.data.messages || [];
         
+        // 云函数已经返回了正序的消息（最早的在最前面）
+        console.log('加载更多：服务器返回的消息顺序（最早的在最前面）:', moreMessages);
+        
         // 格式化消息时间和状态
         const formattedMessages = moreMessages.map((msg, index) => {
           const date = new Date(msg.createdAt);
@@ -703,7 +970,7 @@ Page({
           } else {
             const prevMsg = moreMessages[index - 1];
             const prevDate = new Date(prevMsg.createdAt);
-            const timeDiff = date - prevDate;
+            const timeDiff = date - prevDate; // 消息是正序的，所以用date - prevDate
             if (timeDiff > 5 * 60 * 1000) { // 5分钟以上显示时间
               showTime = true;
             }
@@ -715,7 +982,7 @@ Page({
             content: msg.content,
             time: time,
             showTime: showTime,
-            status: msg.senderId === this.data.myOpenId ? 'sent' : ''
+            status: msg.senderId === this.data.myOpenId ? msg.status : '' // 显示已读/未读状态
           };
         });
         
@@ -783,6 +1050,10 @@ Page({
     
     this.setData({
       messages: updatedMessages
+    }, () => {
+      // 立即滚动到最新消息，确保新消息可见
+      console.log('发送消息后立即滚动到最新位置');
+      this.directScrollToLatest();
     });
     
     // 调用云函数发送消息
@@ -820,7 +1091,13 @@ Page({
         // 发送成功，更新消息状态为已发送
         const updatedMessages = this.data.messages.map(msg => {
           if (msg.id === tempMessageId) {
-            return { ...msg, status: 'sent', id: res.result.data._id };
+            return { 
+              ...msg, 
+              status: 'unread', 
+              id: res.result.data._id,
+              // 添加标记，避免智能轮询重复检测
+              _isRealMessage: true 
+            };
           }
           return msg;
         });
@@ -828,6 +1105,24 @@ Page({
         
         // 更新本地缓存
         this.updateLocalCache(updatedMessages);
+        
+        // 立即触发一次轮询检查，确保消息状态同步
+        setTimeout(() => {
+          this.executePolling();
+        }, 500);
+        
+        // 通知消息页面刷新会话列表
+        const app = getApp();
+        if (app.updateMessageList) {
+          console.log('通知消息页面刷新会话列表');
+          app.updateMessageList();
+        }
+
+        // 更新未读消息计数
+        if (app.updateUnreadCount) {
+          console.log('更新未读消息计数');
+          app.updateUnreadCount();
+        }
       }
     }).catch(err => {
       console.error('发送消息失败:', err);
@@ -885,5 +1180,21 @@ Page({
       console.log('替换我的头像为默认头像');
       this.setData({ myAvatar: 'https://img.icons8.com/color/100/000000/user.png' });
     }
+  },
+
+  // 点击对方头像
+  onContactAvatarTap() {
+    console.log('点击对方头像，跳转到联系发布者页面');
+    wx.navigateTo({
+      url: `/pages/contact-publisher/contact-publisher?contactId=${this.data.contactId}&contactName=${encodeURIComponent(this.data.contactName)}&contactAvatar=${encodeURIComponent(this.data.contactAvatar)}`
+    });
+  },
+
+  // 点击自己头像
+  onMyAvatarTap() {
+    console.log('点击自己头像，跳转到我的页面');
+    wx.switchTab({
+      url: '/pages/profile/profile'
+    });
   }
 });

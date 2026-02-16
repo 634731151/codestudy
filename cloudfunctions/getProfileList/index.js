@@ -18,27 +18,44 @@ exports.main = async (event, context) => {
   const { page = 1, pageSize = 10, city, publisherOpenId } = event;
 
   try {
-    // 查询条件：已发布、未删除的档案
-    const whereCondition = {
+    // 基础查询条件：已发布、未删除的档案
+    const baseCondition = {
       status: 1,  // 1=展示中
       isDeleted: db.command.neq(true)
     };
 
     // 如果指定了发布者OpenId，则过滤出该发布者的档案
     if (publisherOpenId) {
-      whereCondition._openid = publisherOpenId;
+      baseCondition._openid = publisherOpenId;
+    }
+
+    // 构建最终查询条件
+    let queryCondition = baseCondition;
+
+    // 如果指定了城市，则过滤出常驻地或户籍地的城市部分等于该城市的档案
+    if (city) {
+      // 使用 db.command.or() 构建或条件
+      queryCondition = db.command.and([
+        baseCondition,
+        db.command.or([
+          // 匹配常驻地的城市部分（数组第二个元素）
+          { "location.1": city },
+          // 匹配户籍地的城市部分（数组第二个元素）
+          { "hometown.1": city }
+        ])
+      ]);
     }
 
     // 获取档案总数
     const countResult = await db.collection(COLLECTIONS.PROFILES)
-      .where(whereCondition)
+      .where(queryCondition)
       .count();
 
     const total = countResult.total;
 
     // 分页查询档案
     const profileResult = await db.collection(COLLECTIONS.PROFILES)
-      .where(whereCondition)
+      .where(queryCondition)
       .orderBy('publishTime', 'desc')  // 按发布时间倒序
       .skip((page - 1) * pageSize)
       .limit(pageSize)

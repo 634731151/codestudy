@@ -44,7 +44,8 @@ exports.main = async (event, context) => {
       
       result = await db.collection(COLLECTIONS.CONVERSATIONS)
         .where({
-          participants: userId
+          participants: userId,
+          [`deletedBy.${userId}`]: _.neq(true) // 过滤当前用户标记为已删除的会话
         })
         .orderBy('updatedAt', 'desc')
         .get();
@@ -57,7 +58,8 @@ exports.main = async (event, context) => {
         console.log('使用第一种查询方式未找到会话，尝试使用_.in()方式');
         result = await db.collection(COLLECTIONS.CONVERSATIONS)
           .where({
-            participants: _.in([userId])
+            participants: _.in([userId]),
+            [`deletedBy.${userId}`]: _.neq(true) // 过滤当前用户标记为已删除的会话
           })
           .orderBy('updatedAt', 'desc')
           .get();
@@ -103,7 +105,7 @@ exports.main = async (event, context) => {
           .where({
             senderId: otherId,
             receiverId: userId,
-            status: _.in(['sent', 'delivered'])
+            status: 'unread'
           })
           .count();
         unreadCount = unreadResult.total;
@@ -210,10 +212,20 @@ exports.main = async (event, context) => {
       }
     }
     
+    // 计算总未读消息数
+    let totalUnreadCount = 0;
+    conversations.forEach(conv => {
+      totalUnreadCount += conv.unreadCount || 0;
+    });
+    console.log('总未读消息数:', totalUnreadCount);
+    
     return {
       success: true,
       message: '获取会话列表成功',
-      data: conversations
+      data: {
+        conversations: conversations,
+        totalUnreadCount: totalUnreadCount
+      }
     };
   } catch (error) {
     console.error('=== getConversations 执行失败 ===');

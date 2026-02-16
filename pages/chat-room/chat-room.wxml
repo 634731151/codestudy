@@ -15,7 +15,7 @@
 
       <!-- 对方消息 -->
       <view class="message-item other-message" wx:if="{{item.senderId !== myOpenId}}" id="{{item.id}}">
-        <image class="message-avatar" src="{{contactAvatar}}" mode="aspectFill" binderror="onAvatarError" data-type="contact"></image>
+        <image class="message-avatar" src="{{contactAvatar}}" mode="aspectFill" binderror="onAvatarError" data-type="contact" bindtap="onContactAvatarTap"></image>
         <view class="message-bubble other-bubble">
           <text class="message-content">{{item.content}}</text>
         </view>
@@ -23,16 +23,18 @@
 
       <!-- 我的消息 -->
         <view class="message-item my-message" wx:else id="{{item.id}}">
-          <view class="message-status-container">
-            <text class="message-status" wx:if="{{item.status === 'read'}}">已读</text>
-            <text class="message-status" wx:elif="{{item.status === 'sent'}}">已发送</text>
-            <text class="message-status" wx:elif="{{item.status === 'sending'}}">发送中...</text>
-            <text class="message-status error" wx:elif="{{item.status === 'failed'}}">发送失败</text>
+          <view class="message-main">
+            <view class="message-bubble my-bubble">
+              <text class="message-content">{{item.content}}</text>
+            </view>
+            <view class="message-status-container">
+              <text class="message-status" wx:if="{{item.status === 'read'}}">已读</text>
+              <text class="message-status unread" wx:elif="{{item.status === 'unread'}}">未读</text>
+              <text class="message-status" wx:elif="{{item.status === 'sending'}}">发送中...</text>
+              <text class="message-status error" wx:elif="{{item.status === 'failed'}}">发送失败</text>
+            </view>
           </view>
-          <view class="message-bubble my-bubble">
-            <text class="message-content">{{item.content}}</text>
-          </view>
-          <image class="message-avatar" src="{{myAvatar}}" mode="aspectFill" binderror="onAvatarError" data-type="my"></image>
+          <image class="message-avatar" src="{{myAvatar}}" mode="aspectFill" binderror="onAvatarError" data-type="my" bindtap="onMyAvatarTap"></image>
         </view>
     </block>
 

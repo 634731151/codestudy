@@ -1,11 +1,13 @@
 <view class="container">
   <!-- 顶部导航栏 -->
   <view class="header">
-    <view class="location-picker" bindtap="selectCity">
-      <text class="location-icon">📍</text>
-      <text class="location-text">{{currentCity}}</text>
-      <text class="location-arrow">▼</text>
-    </view>
+    <picker mode="region" level="city" bindchange="bindRegionChange" value="{{currentRegion}}">
+      <view class="location-picker">
+        <text class="location-icon">📍</text>
+        <text class="location-text">{{currentCity}}</text>
+        <text class="location-arrow">▼</text>
+      </view>
+    </picker>
     <view class="filter-btn" bindtap="showFilter">
       <text class="filter-icon">☰</text>
       <text class="filter-text">筛选</text>

@@ -40,7 +40,7 @@ exports.main = async (event, context) => {
       receiverId,
       content,
       type,
-      status: 'sent', // sent, delivered, read
+      status: 'unread', // unread, read
       createdAt: new Date(),
       updatedAt: new Date()
     };
@@ -87,22 +87,60 @@ exports.main = async (event, context) => {
       console.log('会话查询结果:', JSON.stringify(existingConversation));
 
       if (existingConversation.data.length > 0) {
-        // 更新现有会话
-        console.log('会话已存在，更新会话');
+        // 更新现有会话，清除删除标记
+        console.log('会话已存在，更新会话并清除删除标记');
+        console.log('更新前的完整会话:', JSON.stringify(existingConversation.data[0]));
+        console.log('更新前的deletedBy:', JSON.stringify(existingConversation.data[0].deletedBy));
+        
+        // 构建更新数据
+        const updateData = {
+          lastMessage: conversation.lastMessage,
+          updatedAt: conversation.updatedAt,
+          deletedBy: _.remove() // 使用remove操作符清空deletedBy字段
+        };
+        
+        console.log('准备更新的数据:', JSON.stringify(updateData));
+        
         const updateResult = await db.collection(COLLECTIONS.CONVERSATIONS)
           .doc(conversationId)
           .update({
-            data: {
-              lastMessage: conversation.lastMessage,
-              updatedAt: conversation.updatedAt
-            }
+            data: updateData
           });
+        
         console.log('会话更新成功:', JSON.stringify(updateResult));
+        
+        // 验证更新结果
+        try {
+          console.log('开始验证更新结果，查询会话ID:', conversationId);
+          const updatedConversation = await db.collection(COLLECTIONS.CONVERSATIONS)
+            .doc(conversationId)
+            .get();
+          
+          console.log('验证查询结果:', JSON.stringify(updatedConversation));
+          
+          if (updatedConversation.data) {
+            console.log('更新后的完整会话:', JSON.stringify(updatedConversation.data));
+            console.log('更新后的deletedBy:', JSON.stringify(updatedConversation.data.deletedBy));
+          } else if (updatedConversation.data && updatedConversation.data.length > 0) {
+            console.log('更新后的完整会话:', JSON.stringify(updatedConversation.data[0]));
+            console.log('更新后的deletedBy:', JSON.stringify(updatedConversation.data[0].deletedBy));
+          } else {
+            console.log('更新后查询会话失败，可能是文档不存在');
+          }
+        } catch (verifyError) {
+          console.error('验证更新结果失败:', verifyError);
+          // 继续执行，不影响整个云函数的返回
+        }
       } else {
         // 创建新会话
         console.log('会话不存在，创建新会话');
+        // 确保新会话包含deletedBy字段
+        const newConversation = {
+          ...conversation,
+          deletedBy: {}
+        };
         const addResult = await db.collection(COLLECTIONS.CONVERSATIONS).add({
-          data: conversation
+          data: newConversation
         });
         console.log('会话创建成功:', JSON.stringify(addResult));
       }

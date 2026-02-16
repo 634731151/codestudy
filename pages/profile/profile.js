@@ -3,6 +3,8 @@ Page({
   data: {
     userInfo: {},
     activeProfile: 0,
+    // 剩余可发布的档案数
+    remainingProfileCount: 3,
     // 档案数据，从数据库加载
     profiles: [
       { id: 1, name: '档案一', status: 'empty', data: null },
@@ -84,6 +86,11 @@ Page({
         const profileList = res.result.profiles || [];
         console.log('从云函数获取的档案列表:', profileList);
         
+        // 计算已存在的档案数
+        const existingProfileCount = profileList.length;
+        // 计算剩余可发布的档案数
+        const remainingProfileCount = Math.max(0, 3 - existingProfileCount);
+        
         // 按创建时间排序（最早的在前）
         profileList.sort((a, b) => new Date(a.createTime) - new Date(b.createTime));
         
@@ -129,7 +136,14 @@ Page({
               computedAge: computedAge
             };
           }
-          return { ...slot, status: 'empty', data: null, profileId: null, shortId: null };
+          return { 
+            ...slot, 
+            status: 'empty', 
+            data: null, 
+            profileId: null, 
+            shortId: null,
+            remainingCount: remainingProfileCount
+          };
         });
         
         // 自动切换到第一个有档案的槽位（如果没有当前选中的槽位有档案）
@@ -139,13 +153,20 @@ Page({
           if (firstNonEmptyIndex !== -1) {
             this.setData({ 
               profiles,
-              activeProfile: firstNonEmptyIndex 
+              activeProfile: firstNonEmptyIndex,
+              remainingProfileCount: remainingProfileCount
             });
           } else {
-            this.setData({ profiles });
+            this.setData({ 
+              profiles,
+              remainingProfileCount: remainingProfileCount
+            });
           }
         } else {
-          this.setData({ profiles });
+          this.setData({ 
+            profiles,
+            remainingProfileCount: remainingProfileCount
+          });
         }
       } else {
         console.error('加载档案失败:', res.result.message);
@@ -159,16 +180,30 @@ Page({
   // 切换档案
   switchProfile(e) {
     const index = e.currentTarget.dataset.index || 0;
+    
+    // 先移除动画类，确保动画可以重新触发
     this.setData({
       activeProfile: index
+    }, () => {
+      // 强制重排，确保动画重新触发
+      setTimeout(() => {
+        this.setData({});
+      }, 10);
     });
   },
 
   // 轮播图切换
   swiperChange(e) {
     const index = e.detail.current;
+    
+    // 先移除动画类，确保动画可以重新触发
     this.setData({
       activeProfile: index
+    }, () => {
+      // 强制重排，确保动画重新触发
+      setTimeout(() => {
+        this.setData({});
+      }, 10);
     });
   },
 

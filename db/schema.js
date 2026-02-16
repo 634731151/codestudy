@@ -127,7 +127,7 @@ const messageSchema = {
   receiverId: 'String', // 接收者openid
   content: 'String',   // 消息内容
   type: 'String',      // 消息类型：text, image等
-  status: 'String',    // 消息状态：sent, delivered, read
+  status: 'String',    // 消息状态：unread, read
   createdAt: 'Date',   // 消息创建时间
   updatedAt: 'Date'    // 消息更新时间
 };
