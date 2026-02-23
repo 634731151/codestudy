@@ -95,6 +95,19 @@
   color: #666;
 }
 
+/* 已收藏状态 */
+.action-icon.favorited {
+  color: #ff9800;
+  transform: scale(1.1);
+  transition: all 0.3s ease;
+}
+
+.action-text.favorited {
+  color: #ff9800;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
 /* 信息区块 */
 .section {
   background-color: #fff;

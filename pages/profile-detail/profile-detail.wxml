@@ -24,8 +24,8 @@
       <text class="action-text">举报</text>
     </view>
     <view class="action-item" bindtap="favoriteProfile">
-      <text class="action-icon">⭐</text>
-      <text class="action-text">收藏</text>
+      <text class="action-icon {{isFavorite ? 'favorited' : ''}}">{{isFavorite ? '🌟' : '⭐'}}</text>
+      <text class="action-text {{isFavorite ? 'favorited' : ''}}">{{isFavorite ? '已收藏' : '收藏'}}</text>
     </view>
     <view class="action-item" bindtap="shareProfile">
       <text class="action-icon">📤</text>

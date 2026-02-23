@@ -13,6 +13,7 @@
   position: sticky;
   top: 0;
   z-index: 100;
+  border-bottom: 1rpx solid #f0f0f0;
 }
 
 .search-bar {
@@ -29,74 +30,156 @@
   color: #999;
 }
 
-/* 收藏列表 */
-.favorite-list {
+/* 档案列表 */
+.profile-list {
   flex: 1;
-  padding-bottom: 100rpx;
+  padding: 20rpx 24rpx;
+  box-sizing: border-box;
 }
 
-/* 收藏项 */
-.favorite-item {
-  display: flex;
-  align-items: center;
-  padding: 20rpx;
+/* 档案卡片包装器 */
+.profile-card-wrapper {
   background-color: #fff;
-  border-bottom: 1rpx solid #f0f0f0;
+  border-radius: 16rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.06);
+  overflow: hidden;
 }
 
-.favorite-avatar {
-  width: 100rpx;
-  height: 100rpx;
-  border-radius: 50rpx;
-  margin-right: 20rpx;
-}
-
-.favorite-content {
-  flex: 1;
-}
-
-.favorite-header {
+/* 档案卡片 */
+.profile-card {
   display: flex;
-  align-items: center;
-  margin-bottom: 8rpx;
+  padding: 24rpx 24rpx 16rpx 24rpx;
 }
 
-.favorite-name {
+/* 左侧头像 */
+.avatar-section {
+  margin-right: 24rpx;
+  flex-shrink: 0;
+}
+
+.avatar {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 12rpx;
+  background-color: #f0f0f0;
+}
+
+/* 右侧信息 */
+.info-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 160rpx;
+}
+
+/* 基本信息标签 */
+.basic-tags {
+  display: flex;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.tag {
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  font-size: 26rpx;
+  font-weight: 500;
+}
+
+/* 男孩标签样式 - 蓝色 */
+.boy-tag {
+  background-color: #e6f7ff;
+  color: #1976d2;
+  border: 1rpx solid #91d5ff;
+}
+
+/* 女孩标签样式 - 粉色 */
+.girl-tag {
+  background-color: #fff0f6;
+  color: #c2185b;
+  border: 1rpx solid #ffadd2;
+}
+
+/* 详情行 */
+.detail-row {
+  display: flex;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+.marital-status {
   font-size: 28rpx;
-  font-weight: bold;
   color: #333;
-  margin-right: 16rpx;
+  flex-shrink: 0;
 }
 
-.favorite-age {
+.divider {
+  font-size: 28rpx;
+  color: #999;
+  margin: 0 12rpx;
+  flex-shrink: 0;
+}
+
+.introduction {
+  font-size: 28rpx;
+  color: #666;
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.5;
+}
+
+/* 卡片底部 */
+.card-footer {
+  display: flex;
+  flex-direction: column;
+  padding: 16rpx 24rpx 24rpx 24rpx;
+  border-top: 1rpx solid #f5f5f5;
+}
+
+.publisher-text {
   font-size: 24rpx;
   color: #666;
+  margin-bottom: 12rpx;
 }
 
-.favorite-detail {
-  font-size: 24rpx;
-  color: #999;
-  margin-bottom: 8rpx;
+.footer-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .favorite-time {
   font-size: 22rpx;
-  color: #ccc;
+  color: #999;
 }
 
 .unfavorite-btn {
-  width: 100rpx;
-  height: 56rpx;
-  line-height: 56rpx;
-  font-size: 24rpx;
-  color: #666;
-  background-color: #f0f0f0;
-  border-radius: 28rpx;
-  border: none;
+  padding: 8rpx 24rpx;
+  border-radius: 16rpx;
+  border: 1rpx solid #ff4d4f;
+  color: #ff4d4f;
+  font-size: 22rpx;
+  background-color: #fff;
+  min-width: 120rpx;
 }
 
 .unfavorite-btn::after {
   border: none;
+}
+
+/* 加载更多 */
+.loading-more,
+.no-more {
+  text-align: center;
+  padding: 40rpx 0;
+  font-size: 26rpx;
+  color: #999;
 }
 
 /* 空状态 */
@@ -134,4 +217,47 @@
 
 .empty-btn::after {
   border: none;
+}
+
+/* 响应式调整 */
+@media (max-width: 375px) {
+  .header {
+    padding: 15rpx 20rpx;
+  }
+  
+  .profile-list {
+    padding: 15rpx 20rpx;
+  }
+  
+  .profile-card {
+    padding: 20rpx;
+  }
+  
+  .avatar {
+    width: 140rpx;
+    height: 140rpx;
+  }
+  
+  .info-section {
+    min-height: 140rpx;
+  }
+  
+  .tag {
+    font-size: 24rpx;
+    padding: 4rpx 12rpx;
+  }
+  
+  .marital-status,
+  .introduction {
+    font-size: 26rpx;
+  }
+  
+  .publisher-text {
+    font-size: 22rpx;
+  }
+  
+  .unfavorite-btn {
+    font-size: 20rpx;
+    padding: 6rpx 20rpx;
+  }
 }

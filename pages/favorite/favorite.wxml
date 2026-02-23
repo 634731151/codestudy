@@ -1,60 +1,54 @@
 <view class="container">
-  <!-- 头部搜索栏 -->
-  <view class="header">
-    <view class="search-bar">
-      <icon type="search" size="24" color="#999" />
-      <text class="search-placeholder">搜索收藏</text>
-    </view>
-  </view>
-  
   <!-- 收藏列表 -->
-  <view class="favorite-list">
-    <!-- 收藏项 1 -->
-    <view class="favorite-item">
-      <image class="favorite-avatar" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=beautiful%20Chinese%20woman%20avatar%2C%20natural%20smile%2C%20elegant%20style&image_size=square" mode="aspectFill" />
-      <view class="favorite-content">
-        <view class="favorite-header">
-          <text class="favorite-name">李小姐</text>
-          <text class="favorite-age">28岁</text>
+  <scroll-view class="profile-list" scroll-y bindscrolltolower="onReachBottom">
+    <block wx:for="{{profileList}}" wx:key="_id">
+      <view class="profile-card-wrapper">
+        <view class="profile-card" bindtap="goProfileDetail" data-id="{{item._id}}" bindlongpress="longPressFavorite" data-id="{{item._id}}">
+          <!-- 左侧头像 -->
+          <view class="avatar-section">
+            <image class="avatar" src="{{item.coverImage || '/images/default-avatar.png'}}" mode="aspectFill"></image>
+          </view>
+
+          <!-- 右侧信息 -->
+          <view class="info-section">
+            <!-- 基本信息标签 -->
+            <view class="basic-tags">
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{item.computedAge || '--'}}岁</view>
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{heightOptions[item.height] || '--'}}</view>
+              <view class="tag {{item.gender == 0 ? 'boy-tag' : 'girl-tag'}}">{{educationOptions[item.education] || '--'}}</view>
+            </view>
+
+            <!-- 婚姻状况和个性签名 -->
+            <view class="detail-row">
+              <text class="marital-status">{{maritalStatusOptions[item.maritalStatus] || '--'}}</text>
+              <text class="divider" wx:if="{{item.introduction}}">|</text>
+              <text class="introduction">{{item.introduction || '随缘，惜缘。'}}</text>
+            </view>
+          </view>
         </view>
-        <text class="favorite-detail">本科 | 165cm | 教师</text>
-        <text class="favorite-time">收藏于 2026-02-09</text>
-      </view>
-      <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="1">取消</button>
-    </view>
-    
-    <!-- 收藏项 2 -->
-    <view class="favorite-item">
-      <image class="favorite-avatar" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=handsome%20Chinese%20man%20avatar%2C%20confident%20smile%2C%20professional%20style&image_size=square" mode="aspectFill" />
-      <view class="favorite-content">
-        <view class="favorite-header">
-          <text class="favorite-name">王先生</text>
-          <text class="favorite-age">32岁</text>
+
+        <!-- 底部发布信息和取消收藏按钮 -->
+        <view class="card-footer">
+          <text class="publisher-text">该档案由 {{item.publisherName || '未知'}}({{relationOptions[item.relation] || '本人'}}) 发布</text>
+          <view class="footer-actions">
+            <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="{{item._id}}">取消收藏</button>
+          </view>
         </view>
-        <text class="favorite-detail">硕士 | 180cm | 工程师</text>
-        <text class="favorite-time">收藏于 2026-02-08</text>
       </view>
-      <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="2">取消</button>
+    </block>
+
+    <!-- 加载更多 -->
+    <view class="loading-more" wx:if="{{isLoading}}">
+      <text>加载中...</text>
     </view>
-    
-    <!-- 收藏项 3 -->
-    <view class="favorite-item">
-      <image class="favorite-avatar" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=pretty%20Chinese%20woman%20avatar%2C%20friendly%20smile%2C%20casual%20style&image_size=square" mode="aspectFill" />
-      <view class="favorite-content">
-        <view class="favorite-header">
-          <text class="favorite-name">张女士</text>
-          <text class="favorite-age">26岁</text>
-        </view>
-        <text class="favorite-detail">本科 | 160cm | 设计师</text>
-        <text class="favorite-time">收藏于 2026-02-07</text>
-      </view>
-      <button class="unfavorite-btn" bindtap="unfavoriteUser" data-id="3">取消</button>
+    <view class="no-more" wx:if="{{!hasMore && profileList.length > 0}}">
+      <text>没有更多了</text>
     </view>
-  </view>
+  </scroll-view>
   
   <!-- 空状态 -->
-  <view class="empty-state" wx:if="{{favoriteList.length === 0}}">
-    <image class="empty-icon" src="https://trae-api-cn.mchost.guru/api/ide/v1/text_to_image?prompt=empty%20state%20illustration%2C%20simple%20design%2C%20no%20favorites&image_size=square" mode="aspectFit" />
+  <view class="empty-state" wx:if="{{profileList.length === 0 && !isLoading}}">
+    <image class="empty-icon" src="/images/empty-message.png" mode="aspectFit" />
     <text class="empty-text">暂无收藏</text>
     <button class="empty-btn" bindtap="goToHome">去首页看看</button>
   </view>

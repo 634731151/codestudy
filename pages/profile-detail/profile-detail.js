@@ -8,6 +8,7 @@ Page({
     profile: {},
     publisher: {},
     computedAge: null,
+    isFavorite: false, // 收藏状态
     // 选项映射 - 从配置文件导入
     ...profileOptions
   },
@@ -45,12 +46,36 @@ Page({
         isOwner: cachedData.isOwner
       });
       
+      // 检查收藏状态（无论是否使用缓存，都需要检查收藏状态）
+      this.checkFavoriteStatus();
+      
       // 后台更新最新数据
       this.updateProfileDetail();
     } else {
       // 从服务器获取数据
       this.fetchProfileDetail();
     }
+  },
+
+  // 检查收藏状态
+  checkFavoriteStatus() {
+    if (!this.data.profileId) return;
+
+    wx.cloud.callFunction({
+      name: 'toggleFavorite',
+      data: {
+        profileId: this.data.profileId,
+        checkOnly: true
+      }
+    }).then(res => {
+      if (res.result && res.result.success) {
+        this.setData({
+          isFavorite: res.result.isFavorite
+        });
+      }
+    }).catch(err => {
+      console.error('检查收藏状态失败:', err);
+    });
   },
 
   // 从服务器获取档案详情
@@ -82,6 +107,9 @@ Page({
           computedAge: computedAge,
           isOwner: isOwner
         });
+
+        // 检查收藏状态
+        this.checkFavoriteStatus();
 
         // 更新缓存
         const cacheKey = `profile_${this.data.profileId}`;
@@ -146,6 +174,9 @@ Page({
             timestamp: Date.now()
           });
         }
+        
+        // 检查收藏状态
+        this.checkFavoriteStatus();
       }
     }).catch(err => {
       console.error('后台更新档案详情失败:', err);
@@ -183,9 +214,46 @@ Page({
 
   // 收藏档案
   favoriteProfile() {
-    wx.showToast({
-      title: '收藏成功',
-      icon: 'success'
+    // 显示加载状态
+    wx.showLoading({ title: '处理中...' });
+    
+    // 调用切换收藏状态云函数
+    wx.cloud.callFunction({
+      name: 'toggleFavorite',
+      data: {
+        profileId: this.data.profileId
+      }
+    }).then(res => {
+      wx.hideLoading();
+      
+      if (res.result && res.result.success) {
+        // 更新收藏状态
+        this.setData({
+          isFavorite: res.result.isFavorite
+        });
+        
+        wx.showToast({
+          title: res.result.isFavorite ? '收藏成功' : '取消收藏成功',
+          icon: 'success'
+        });
+        
+        // 清除收藏列表的缓存，确保返回收藏列表页面时能看到最新数据
+        const openid = wx.getStorageSync('openid') || 'unknown';
+        const cacheKey = `favorite_list_${openid}`;
+        wx.removeStorageSync(cacheKey);
+      } else {
+        wx.showToast({
+          title: res.result.message || '操作失败',
+          icon: 'none'
+        });
+      }
+    }).catch(err => {
+      wx.hideLoading();
+      console.error('收藏操作失败:', err);
+      wx.showToast({
+        title: '网络错误，请重试',
+        icon: 'none'
+      });
     });
   },
 
