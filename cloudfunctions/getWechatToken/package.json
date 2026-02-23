@@ -1,0 +1,10 @@
+{
+  "name": "getWechatToken",
+  "version": "1.0.0",
+  "description": "获取微信开放平台登录 token",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest",
+    "axios": "^1.6.0"
+  }
+}

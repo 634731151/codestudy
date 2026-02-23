@@ -1,0 +1,19 @@
+{
+  "name": "batchAddProfiles",
+  "version": "1.0.0",
+  "description": "批量添加测试档案数据",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "wechat",
+    "cloud",
+    "function"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}
